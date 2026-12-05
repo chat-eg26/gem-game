@@ -1,13 +1,19 @@
-<!-- ================= [ الجزء 1 من 6 - الرأس والتصميم ] ================= -->
+<!-- ================= [ الجزء 1 من 6 - منطقة الروابط المحمية ] ================= -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>تطبيق الدردشة</title>
+    <link rel="stylesheet" href="https://googleapis.com">
+    <script src="https://jsdelivr.net"></script>
+    <script>
+        const SUPABASE_URL = "https://supabase.co";
+        const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    </script>
+<!-- ================= [ الجزء 2 من 6 - التصميم والواجهة ] ================= -->
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
-        /* --- استكمال الجزء 1 بدون روابط (نعدل التنسيقات من هنا) --- */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
@@ -23,10 +29,10 @@
         #app-screen { display: none; flex-direction: column; height: 100vh; max-width: 520px; width: 100%; margin: 0 auto; background: #0b0b0c; position: relative; }
         .top-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 8px; }
         .top-header h2 { font-size: 22px; font-weight: 900; color: #ffffff; }
-        .filter-btn { background: transparent; border: 1px solid #3f3f46; color: #a1a1aa; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+        .coins-pill { background: #1c1c1e; border: 1px solid #facc15; color: #facc15; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 900; }
 
         .tabs-bar { display: flex; border-bottom: 1px solid #1f1f23; padding: 0 10px; }
-        .tab-item { flex: 1; text-align: center; padding: 12px 4px; font-size: 15px; font-weight: 700; color: #71717a; cursor: pointer; position: relative; transition: 0.2s; }
+        .tab-item { flex: 1; text-align: center; padding: 12px 4px; font-size: 15px; font-weight: 700; color: #71717a; cursor: pointer; position: relative; }
         .tab-item.active { color: #ffffff; }
         .tab-item.active::after { content: ''; position: absolute; bottom: 0; left: 15%; right: 15%; height: 3px; background: #ffffff; border-radius: 3px 3px 0 0; }
 
@@ -34,30 +40,37 @@
         .search-box { flex: 1; display: flex; align-items: center; background: #1c1c1e; border-radius: 22px; padding: 7px 14px; gap: 8px; }
         .search-box input { flex: 1; background: transparent; border: none; color: #ffffff; font-size: 14px; outline: none; text-align: right; }
         .clear-search { width: 20px; height: 20px; border-radius: 50%; background: #71717a; color: #0b0b0c; border: none; font-size: 12px; font-weight: 900; cursor: pointer; display: none; align-items: center; justify-content: center; }
-        .search-action-text { color: #3b82f6; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; }
+        .search-action-text { color: #3b82f6; font-weight: 700; font-size: 15px; cursor: pointer; }
 
         .feed-list { flex: 1; overflow-y: auto; padding: 4px 16px 80px; }
         .user-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #141416; cursor: pointer; }
-        .user-row:active { background: #141416; }
         .user-right { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-        .avatar-circle { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #27272a, #18181b); border: 1.5px solid #3f3f46; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; position: relative; }
-        .online-dot { position: absolute; bottom: 2px; right: 2px; width: 11px; height: 11px; background: #22c55e; border: 2px solid #0b0b0c; border-radius: 50%; }
+        .avatar-circle { width: 52px; height: 52px; border-radius: 50%; background: #18181b; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; position: relative; overflow: visible; }
+        .avatar-circle img, .big-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 11px; height: 11px; background: #22c55e; border: 2px solid #0b0b0c; border-radius: 50%; z-index: 2; }
         .user-meta { display: flex; flex-direction: column; text-align: right; overflow: hidden; }
         .user-name { font-size: 15px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-bio { font-size: 12px; color: #a1a1aa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .user-time { color: #4ade80; font-size: 12px; font-weight: 600; direction: ltr; margin-right: 10px; flex-shrink: 0; }
+        .user-time { color: #4ade80; font-size: 12px; font-weight: 600; direction: ltr; margin-right: 10px; }
+
+        /* الإطارات الملونة */
+        .frame-default { border: 2px solid #3f3f46; }
+        .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
+        .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
+        .frame-pink { border: 3px solid #f43f5e; box-shadow: 0 0 12px rgba(244, 63, 94, 0.75); }
+        .frame-emerald { border: 3px solid #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); }
+        .frame-rainbow { border: 3px solid transparent; background: linear-gradient(#18181b, #18181b) padding-box, linear-gradient(45deg, #f43f5e, #facc15, #22c55e, #3b82f6) border-box; box-shadow: 0 0 14px rgba(168, 85, 247, 0.6); }
 
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; height: 60px; background: #141416; border-top: 1px solid #27272a; display: flex; justify-content: space-around; align-items: center; z-index: 50; }
-        .nav-btn { background: none; border: none; color: #71717a; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 14px; }
+        .nav-btn { background: none; border: none; color: #71717a; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px 14px; }
         .nav-btn svg { width: 24px; height: 24px; fill: currentColor; }
         .nav-btn.active { color: #facc15; }
-        #toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); background: #27272a; color: #facc15; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; display: none; z-index: 90; }
+        #toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); background: #27272a; color: #facc15; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; display: none; z-index: 90; text-align: center; max-width: 90%; }
 
-        /* تنسيقات صفحة الملف الشخصي */
-        #profile-view { display: none; flex: 1; overflow-y: auto; padding: 12px 16px 85px; }
+        /* الملف الشخصي والمتجر */
+        .page-view { display: none; flex: 1; overflow-y: auto; padding: 12px 16px 85px; }
         .profile-hero { background: #161618; border: 1px solid #27272a; border-radius: 20px; padding: 20px 16px; text-align: center; margin-bottom: 14px; }
-        .big-avatar { width: 82px; height: 82px; border-radius: 50%; background: #27272a; border: 3px solid #facc15; display: flex; align-items: center; justify-content: center; font-size: 42px; margin: 0 auto 10px; position: relative; cursor: pointer; }
-        .edit-badge { position: absolute; bottom: 0; left: 0; background: #facc15; color: #0b0b0c; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+        .big-avatar { width: 88px; height: 88px; border-radius: 50%; background: #27272a; display: flex; align-items: center; justify-content: center; font-size: 44px; margin: 0 auto 10px; position: relative; }
         .profile-tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
         .p-tag { background: #27272a; color: #e4e4e7; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; }
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #27272a; padding-top: 14px; }
@@ -65,20 +78,32 @@
         .stat-num { font-size: 17px; font-weight: 900; color: #facc15; }
         .stat-lbl { font-size: 11px; color: #a1a1aa; }
         .section-card { background: #161618; border: 1px solid #27272a; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-        .section-title { font-size: 15px; font-weight: 900; color: #facc15; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .section-title { font-size: 15px; font-weight: 900; color: #facc15; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
         .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
         .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
-        .form-label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; text-align: right; }
-        .p-input, .p-select { width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #27272a; background: #0b0b0c; color: #fff; font-size: 13px; outline: none; text-align: right; }
-        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .field-box { margin-bottom: 12px; }
+        .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
+        .lock-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
+        .lock-closed { background: rgba(239, 68, 68, 0.15); color: #f87171; cursor: pointer; }
+        .lock-open { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        .p-input, .p-select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #27272a; background: #0b0b0c; color: #fff; font-size: 13px; outline: none; text-align: right; }
+        .p-input:disabled, .p-select:disabled { opacity: 0.45; cursor: not-allowed; }
         .privacy-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #27272a; font-size: 13px; }
         .privacy-row:last-child { border-bottom: none; }
         .priv-select { background: #0b0b0c; color: #facc15; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; outline: none; }
-        .btn-logout { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.12); color: #f87171; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 4px; }
+        .btn-logout { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.12); color: #f87171; font-weight: 800; font-size: 14px; cursor: pointer; }
+
+        /* بطاقات المتجر */
+        .store-item { display: flex; justify-content: space-between; align-items: center; background: #0b0b0c; border: 1px solid #27272a; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+        .store-info { text-align: right; }
+        .store-name { font-size: 14px; font-weight: 800; color: #fff; }
+        .store-desc { font-size: 11px; color: #a1a1aa; margin-top: 2px; }
+        .buy-btn { background: #facc15; color: #0b0b0c; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap; }
+        .buy-btn.owned { background: #27272a; color: #4ade80; }
     </style>
 </head>
-<!-- ================= [ الجزء 2 من 6 - تسجيل الدخول والبحث ] ================= -->
+<!-- ================= [ الجزء 3 من 6 - الدخول والبحث والمتجر ] ================= -->
 <body>
     <div id="auth-screen">
         <div class="auth-box">
@@ -96,15 +121,15 @@
     <div id="app-screen">
         <div class="top-header">
             <h2 id="page-title">بحث</h2>
-            <button class="filter-btn" onclick="loadUsersList()" title="تحديث">🎛️</button>
+            <span class="coins-pill" id="header-coins">100 🪙</span>
         </div>
 
-        <div class="tabs-bar">
+        <div class="tabs-bar" id="search-tabs">
             <div class="tab-item active" id="tab-profiles" onclick="switchTab('profiles')">حساب تعريفي</div>
             <div class="tab-item" id="tab-groups" onclick="switchTab('groups')">غرف الدردشة الجماعية</div>
         </div>
 
-        <div class="search-section">
+        <div class="search-section" id="search-bar-wrap">
             <div class="search-box">
                 <span style="color:#71717a; font-size:16px;">🔍</span>
                 <input type="text" id="search-input" placeholder="ابحث بالاسم أو الاهتمامات..." oninput="handleSearchInput()">
@@ -116,118 +141,113 @@
         <div class="feed-list" id="feed-container">
             <p style="text-align:center; color:#71717a; margin-top:30px;">جاري تحميل الحسابات...</p>
         </div>
-<!-- ================= [ الجزء 3 من 6 - الملف الشخصي والشريط السفلي ] ================= -->
-        <div id="profile-view">
+
+        <!-- صفحة المتجر -->
+        <div class="page-view" id="store-view">
+            <div class="section-card" style="border-color:#facc15;">
+                <div class="section-title"><span>🎁 مكافأة مجانية</span><span style="font-size:12px;">+50 🪙</span></div>
+                <p style="font-size:12px; color:#a1a1aa; margin-bottom:10px;">احصل على عملات مجانية لتجربة شراء البطاقات والإطارات!</p>
+                <button class="btn-yellow" onclick="claimFreeCoins()">استلام 50 عملة ذهبية 🪙</button>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title"><span>🪪 بطاقات تعديل الملف الشخصي</span></div>
+                <div id="store-tickets-list"></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title"><span>🎨 إطارات الصورة الشخصية الملونة</span></div>
+                <div id="store-frames-list"></div>
+            </div>
+        </div>
+<!-- ================= [ الجزء 4 من 6 - الملف الشخصي والشريط السفلي ] ================= -->
+        <div class="page-view" id="profile-view">
             <div class="profile-hero">
-                <div class="big-avatar" onclick="toggleAvatarPicker()">
+                <div class="big-avatar frame-default" id="p-avatar-box">
                     <span id="p-avatar-display">😎</span>
-                    <span class="edit-badge">✏️</span>
                 </div>
                 <h3 id="p-name-display" style="font-size:19px; font-weight:900;">المستخدم</h3>
                 <p id="p-bio-display" style="font-size:13px; color:#a1a1aa; margin-top:3px;">نبذة عني...</p>
                 <div class="profile-tags">
                     <span class="p-tag" id="p-gender-tag">👨 ذكر</span>
                     <span class="p-tag" id="p-country-tag">🇪🇬 مصر</span>
-                    <span class="p-tag" id="p-nat-tag">الجنسية: مصري</span>
                 </div>
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-num" id="p-stat-msgs">0</div>
-                        <div class="stat-lbl">الرسائل</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-num" id="p-stat-friends">0</div>
-                        <div class="stat-lbl">الأصدقاء</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-num" id="p-stat-coins">100 🪙</div>
-                        <div class="stat-lbl">الرصيد</div>
-                    </div>
+                    <div class="stat-card"><div class="stat-num" id="p-stat-msgs">0</div><div class="stat-lbl">الرسائل</div></div>
+                    <div class="stat-card"><div class="stat-num" id="p-stat-friends">0</div><div class="stat-lbl">الأصدقاء</div></div>
+                    <div class="stat-card"><div class="stat-num" id="p-stat-coins">100 🪙</div><div class="stat-lbl">الرصيد</div></div>
                 </div>
             </div>
 
             <div class="section-card">
-                <div class="section-title">✏️ تعديل البيانات الشخصية</div>
+                <div class="section-title"><span>🖼️ الصورة الشخصية والإطار</span></div>
                 <div class="avatar-grid" id="avatar-picker-grid"></div>
 
-                <label class="form-label">النبذة الشخصية (Bio)</label>
-                <input type="text" id="edit-bio" class="p-input" placeholder="اكتب اهتماماتك أو نبذة عنك...">
-
-                <div class="two-cols">
-                    <div>
-                        <label class="form-label">النوع</label>
-                        <select id="edit-gender" class="p-select">
-                            <option value="ذكر">ذكر 👨</option>
-                            <option value="أنثى">أنثى 👩</option>
-                        </select>
+                <div class="field-box">
+                    <div class="field-head">
+                        <span>📸 تحميل صورة حقيقية من الجهاز</span>
+                        <span id="badge-photo" class="lock-badge lock-closed" onclick="goToStore()">🔒 اشتريها من المتجر</span>
                     </div>
-                    <div>
-                        <label class="form-label">الدولة</label>
-                        <select id="edit-country" class="p-select">
-                            <option value="مصر 🇪🇬">مصر 🇪🇬</option>
-                            <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
-                            <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
-                            <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
-                            <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
-                            <option value="العراق 🇮🇶">العراق 🇮🇶</option>
-                            <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
-                            <option value="الجزائر 🇩🇿">الجزائر 🇩🇿</option>
-                            <option value="فلسطين 🇵🇸">فلسطين 🇵🇸</option>
-                            <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
-                            <option value="أخرى 🌍">أخرى 🌍</option>
-                        </select>
-                    </div>
+                    <input type="file" id="photo-upload-input" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+                    <button class="btn-outline" id="btn-upload-photo" onclick="triggerPhotoUpload()">اختيار صورة من الجهاز 📷</button>
+                    <button class="btn-outline" id="btn-remove-photo" style="display:none; border-color:#ef4444; color:#f87171;" onclick="removeUploadedPhoto()">العودة للأفاتار العادي</button>
                 </div>
 
-                <label class="form-label">الجنسية</label>
-                <input type="text" id="edit-nationality" class="p-input" placeholder="مثال: مصري، سعودي، أردني...">
+                <div class="field-box">
+                    <div class="field-head"><span>🎨 اختيار الإطار الملون (من الإطارات المملوكة)</span></div>
+                    <select id="edit-frame" class="p-select" onchange="previewFrame()"></select>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title"><span>✏️ تعديل البيانات (تتطلب بطاقة من المتجر)</span></div>
+
+                <div class="field-box">
+                    <div class="field-head">
+                        <span>🪪 الاسم</span>
+                        <span id="badge-name" class="lock-badge lock-closed" onclick="goToStore()">🔒 مقفول (من المتجر)</span>
+                    </div>
+                    <input type="text" id="edit-name" class="p-input" disabled>
+                </div>
+
+                <div class="field-box">
+                    <div class="field-head">
+                        <span>🌍 الدولة</span>
+                        <span id="badge-country" class="lock-badge lock-closed" onclick="goToStore()">🔒 مقفول (من المتجر)</span>
+                    </div>
+                    <select id="edit-country" class="p-select" disabled></select>
+                </div>
+
+                <div class="field-box">
+                    <div class="field-head">
+                        <span>👤 النوع</span>
+                        <span id="badge-gender" class="lock-badge lock-closed" onclick="goToStore()">🔒 مقفول (من المتجر)</span>
+                    </div>
+                    <select id="edit-gender" class="p-select" disabled>
+                        <option value="ذكر">ذكر 👨</option>
+                        <option value="أنثى">أنثى 👩</option>
+                    </select>
+                </div>
+
+                <div class="field-box">
+                    <div class="field-head">
+                        <span>📝 النبذة الشخصية (Bio)</span>
+                        <span id="badge-bio" class="lock-badge lock-closed" onclick="goToStore()">🔒 مقفول (من المتجر)</span>
+                    </div>
+                    <input type="text" id="edit-bio" class="p-input" disabled>
+                </div>
 
                 <button class="btn-yellow" onclick="saveProfileChanges()">حفظ التعديلات ✅</button>
             </div>
 
             <div class="section-card">
-                <div class="section-title">🔒 إعدادات الخصوصية (من يرى بياناتك؟)</div>
-                <div class="privacy-row">
-                    <span>💬 عدد الرسائل</span>
-                    <select id="priv-messages" class="priv-select">
-                        <option value="everyone">الجميع 🌍</option>
-                        <option value="friends">الأصدقاء فقط 👥</option>
-                        <option value="nobody">لا أحد 🔒</option>
-                    </select>
-                </div>
-                <div class="privacy-row">
-                    <span>👥 عدد الأصدقاء</span>
-                    <select id="priv-friends" class="priv-select">
-                        <option value="everyone">الجميع 🌍</option>
-                        <option value="friends">الأصدقاء فقط 👥</option>
-                        <option value="nobody">لا أحد 🔒</option>
-                    </select>
-                </div>
-                <div class="privacy-row">
-                    <span>🌍 الدولة والجنسية</span>
-                    <select id="priv-country" class="priv-select">
-                        <option value="everyone">الجميع 🌍</option>
-                        <option value="friends">الأصدقاء فقط 👥</option>
-                        <option value="nobody">لا أحد 🔒</option>
-                    </select>
-                </div>
-                <div class="privacy-row">
-                    <span>👤 النوع (ذكر / أنثى)</span>
-                    <select id="priv-gender" class="priv-select">
-                        <option value="everyone">الجميع 🌍</option>
-                        <option value="friends">الأصدقاء فقط 👥</option>
-                        <option value="nobody">لا أحد 🔒</option>
-                    </select>
-                </div>
-                <div class="privacy-row">
-                    <span>📝 النبذة الشخصية (Bio)</span>
-                    <select id="priv-bio" class="priv-select">
-                        <option value="everyone">الجميع 🌍</option>
-                        <option value="friends">الأصدقاء فقط 👥</option>
-                        <option value="nobody">لا أحد 🔒</option>
-                    </select>
-                </div>
-                <button class="btn-outline" style="margin-top:12px;" onclick="saveProfileChanges()">حفظ إعدادات الخصوصية 🔐</button>
+                <div class="section-title"><span>🔒 إعدادات الخصوصية (مفتوحة مجاناً)</span></div>
+                <div class="privacy-row"><span>💬 عدد الرسائل</span><select id="priv-messages" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>👥 عدد الأصدقاء</span><select id="priv-friends" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>🌍 الدولة</span><select id="priv-country" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>👤 النوع (ذكر / أنثى)</span><select id="priv-gender" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>📝 النبذة الشخصية (Bio)</span><select id="priv-bio" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <button class="btn-outline" style="margin-top:12px;" onclick="saveProfileChanges()">حفظ الخصوصية 🔐</button>
             </div>
 
             <button class="btn-logout" onclick="logoutAccount()">تسجيل الخروج من الحساب 🚪</button>
@@ -236,34 +256,44 @@
         <div id="toast"></div>
 
         <nav class="bottom-nav">
-            <button class="nav-btn" onclick="selectNav(this, 'الرئيسية')">
-                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            </button>
-            <button class="nav-btn" onclick="selectNav(this, 'المحادثات الخاصة')">
-                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-            </button>
-            <button class="nav-btn active" onclick="selectNav(this, 'بحث')">
-                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            </button>
-            <button class="nav-btn" onclick="selectNav(this, 'المتجر')">
-                <svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2z"/></svg>
-            </button>
-            <button class="nav-btn" onclick="selectNav(this, 'ملفي الشخصي')">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            </button>
+            <button class="nav-btn" onclick="selectNav(this, 'الرئيسية')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+            <button class="nav-btn" onclick="selectNav(this, 'المحادثات الخاصة')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button>
+            <button class="nav-btn active" id="nav-search" onclick="selectNav(this, 'بحث')"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+            <button class="nav-btn" id="nav-store" onclick="selectNav(this, 'المتجر')"><svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2z"/></svg></button>
+            <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-<!-- ================= [ الجزء 4 من 6 - روابط السيرفر وقاعدة البيانات ] ================= -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- ================= [ الجزء 5 من 6 - الدول والدخول والبحث ] ================= -->
     <script>
-        const SUPABASE_URL = "https://tgdikrydcaipmhdqxvon.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        // --- استكمال الجزء 4 بدون روابط (نعدل البرمجة من هنا) ---
-        // ================= [ الجزء 5 من 6 - برمجة الدخول والبحث ] =================
         let currentUser = null;
         let currentTab = 'profiles';
         let allUsers = [];
+        let tempPhotoBase64 = null;
+
+        const WORLD_COUNTRIES = [
+            "مصر 🇪🇬","السعودية 🇸🇦","الإمارات 🇦🇪","الكويت 🇰🇼","قطر 🇶🇦","البحرين 🇧🇭","عُمان 🇴🇲","الأردن 🇯🇴","فلسطين 🇵🇸","لبنان 🇱🇧","سوريا 🇸🇾","العراق 🇮🇶","اليمن 🇾🇪","ليبيا 🇱🇾","تونس 🇹🇳","الجزائر 🇩🇿","المغرب 🇲🇦","موريتانيا 🇲🇷","السودان 🇸🇩","الصومال 🇸🇴","جيبوتي 🇩🇯","جزر القمر 🇰🇲",
+            "تركيا 🇹🇷","ألمانيا 🇩🇪","فرنسا 🇫🇷","بريطانيا 🇬🇧","إيطاليا 🇮🇹","إسبانيا 🇪🇸","البرتغال 🇵🇹","هولندا 🇳🇱","بلجيكا 🇧🇪","سويسرا 🇨🇭","النمسا 🇦🇹","السويد 🇸🇪","النرويج 🇳🇴","الدنمارك 🇩🇰","فنلندا 🇫🇮","اليونان 🇬🇷","روسيا 🇷🇺","أوكرانيا 🇺🇦","بولندا 🇵🇱","رومانيا 🇷🇴",
+            "أمريكا 🇺🇸","كندا 🇨🇦","المكسيك 🇲🇽","البرازيل 🇧🇷","الأرجنتين 🇦🇷","تشيلي 🇨🇱","كولومبيا 🇨🇴","بيرو 🇵🇪","فنزويلا 🇻🇪",
+            "اليابان 🇯🇵","كوريا الجنوبية 🇰🇷","الصين 🇨🇳","الهند 🇮🇳","باكستان 🇵🇰","إندونيسيا 🇮🇩","ماليزيا 🇲🇾","تايلاند 🇹🇭","الفلبين 🇵🇭","فيتنام 🇻🇳","سنغافورة 🇸🇬","أفغانستان 🇦🇫","إيران 🇮🇷","أذربيجان 🇦🇿","كازاخستان 🇰🇿","أوزبكستان 🇺🇿",
+            "أستراليا 🇦🇺","نيوزيلندا 🇳🇿","جنوب أفريقيا 🇿🇦","نيجيريا 🇳🇬","كينيا 🇰🇪","إثيوبيا 🇪🇹","غانا 🇬🇭","السنغال 🇸🇳","تنزانيا 🇹🇿"
+        ];
+
+        const STORE_TICKETS = [
+            { id: 'name', name: 'بطاقة تغيير الاسم 🪪', desc: 'تسمح لك بتعديل اسم حسابك مرة واحدة', price: 50 },
+            { id: 'country', name: 'بطاقة تغيير الدولة 🌍', desc: 'تسمح لك بتغيير دولتك في الملف الشخصي', price: 30 },
+            { id: 'gender', name: 'بطاقة تغيير النوع 👤', desc: 'تسمح لك بتغيير النوع (ذكر / أنثى)', price: 40 },
+            { id: 'bio', name: 'بطاقة تغيير النبذة 📝', desc: 'تسمح لك بتعديل نبذتك واهتماماتك', price: 20 },
+            { id: 'photo', name: 'تصريح صورة من الجهاز 📸', desc: 'يفتح ميزة رفع صورتك الشخصية من الموبايل', price: 80 }
+        ];
+
+        const STORE_FRAMES = [
+            { id: 'default', name: 'الإطار العادي الرمادي', desc: 'الإطار الافتراضي', price: 0 },
+            { id: 'gold', name: 'الإطار الذهبي الملكي 👑', desc: 'إطار ذهبي متوهج حول صورتك', price: 60 },
+            { id: 'neon', name: 'إطار النيون الأزرق 💎', desc: 'توهج أزرق سماوي جذاب', price: 70 },
+            { id: 'pink', name: 'الإطار الوردي المتوهج 🌸', desc: 'إطار وردي مشرق ومميز', price: 70 },
+            { id: 'emerald', name: 'الإطار الزمردي الأخضر 🍀', desc: 'توهج أخضر أنيق', price: 70 },
+            { id: 'rainbow', name: 'إطار قوس قزح الأسطوري 🌈', desc: 'أفخم إطار متعدد الألوان', price: 150 }
+        ];
 
         const sampleGroups = [
             { id: 'g1', name: 'غرفة القراءة والكتب 📚', bio: 'مناقشة الروايات والكتب الثقافية', avatar: '📚', time: 'الآن' },
@@ -272,14 +302,14 @@
             { id: 'g4', name: 'السفر والمغامرات 🌍', bio: 'شارك صورك وتجاربك حول العالم', avatar: '✈️', time: '12:50 PM' }
         ];
 
-        const AVATARS = ['👩‍🎤', '🧕', '🧑‍🚀', '🦊', '👸', '🧙‍♀️', '🧑‍💻', '🌸'];
+        const ALL_AVATARS = ['😎', '👩‍🎤', '🧕', '🧑‍🚀', '🦊', '👸', '🧙‍♀️', '🧑‍💻', '🌸', '🦁', '🐼', '👑'];
+        let selectedAvatarTemp = '😎';
 
         window.addEventListener('load', () => {
+            const cSelect = document.getElementById('edit-country');
+            cSelect.innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
             const saved = localStorage.getItem('chatAppUser');
-            if (saved) {
-                currentUser = JSON.parse(saved);
-                enterApp();
-            }
+            if (saved) { currentUser = JSON.parse(saved); enterApp(); }
         });
 
         async function registerUser() {
@@ -287,73 +317,38 @@
             const password = document.getElementById('login-pass').value.trim();
             const bio = document.getElementById('login-bio').value.trim() || 'قراءة، موسيقى، صديق';
             const msgEl = document.getElementById('auth-msg');
-
-            if (username.length < 2 || password.length < 4) {
-                msgEl.innerText = "اكتب اسماً (حرفين على الأقل) وكلمة مرور (4 أرقام أو أحرف).";
-                return;
-            }
-
-            const randomAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-            const { data, error } = await sb
-                .from('chat_users')
-                .insert([{ username, password, bio, avatar: randomAvatar }])
-                .select()
-                .single();
-
-            if (error) {
-                msgEl.innerText = error.code === '23505' ? "هذا الاسم مستخدم بالفعل، جرب اسماً آخر أو سجل الدخول." : "خطأ: " + error.message;
-                return;
-            }
-
-            currentUser = data;
-            localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
-            enterApp();
+            if (username.length < 2 || password.length < 4) { msgEl.innerText = "اكتب اسماً (حرفين+) وكلمة مرور (4+)."; return; }
+            const randomAvatar = ALL_AVATARS[Math.floor(Math.random() * ALL_AVATARS.length)];
+            const { data, error } = await sb.from('chat_users').insert([{ username, password, bio, avatar: randomAvatar }]).select().single();
+            if (error) { msgEl.innerText = error.code === '23505' ? "الاسم مستخدم بالفعل." : "خطأ: " + error.message; return; }
+            currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
 
         async function loginUser() {
             const username = document.getElementById('login-user').value.trim();
             const password = document.getElementById('login-pass').value.trim();
             const msgEl = document.getElementById('auth-msg');
-
-            if (!username || !password) {
-                msgEl.innerText = "أدخل اسم المستخدم وكلمة المرور.";
-                return;
-            }
-
-            const { data, error } = await sb
-                .from('chat_users')
-                .select('*')
-                .eq('username', username)
-                .eq('password', password)
-                .single();
-
-            if (error || !data) {
-                msgEl.innerText = "الاسم أو كلمة المرور غير صحيحة.";
-                return;
-            }
-
+            if (!username || !password) { msgEl.innerText = "أدخل الاسم وكلمة المرور."; return; }
+            const { data, error } = await sb.from('chat_users').select('*').eq('username', username).eq('password', password).single();
+            if (error || !data) { msgEl.innerText = "الاسم أو كلمة المرور غير صحيحة."; return; }
             await sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', data.id);
-            currentUser = data;
-            localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
-            enterApp();
+            currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
 
         function enterApp() {
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-screen').style.display = 'flex';
+            updateHeaderCoins();
             loadUsersList();
         }
 
-        async function loadUsersList() {
-            const { data, error } = await sb
-                .from('chat_users')
-                .select('*')
-                .order('last_seen', { ascending: false });
+        function updateHeaderCoins() {
+            if (currentUser) document.getElementById('header-coins').innerText = (currentUser.coins ?? 100) + ' 🪙';
+        }
 
-            if (!error && data) {
-                allUsers = data;
-                filterList();
-            }
+        async function loadUsersList() {
+            const { data, error } = await sb.from('chat_users').select('*').order('last_seen', { ascending: false });
+            if (!error && data) { allUsers = data; filterList(); }
         }
 
         function switchTab(tab) {
@@ -369,43 +364,28 @@
             filterList();
         }
 
-        function clearSearch() {
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-btn').style.display = 'none';
-            filterList();
-        }
+        function clearSearch() { document.getElementById('search-input').value = ''; document.getElementById('clear-btn').style.display = 'none'; filterList(); }
 
-        function formatTime(isoString) {
-            if (!isoString) return '1:22 PM';
-            const d = new Date(isoString);
-            return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        function formatTime(iso) {
+            if (!iso) return '1:22 PM';
+            return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
         }
 
         function filterList() {
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const container = document.getElementById('feed-container');
-
             if (currentTab === 'profiles') {
-                const filtered = allUsers.filter(u =>
-                    u.username.toLowerCase().includes(query) ||
-                    (u.bio && u.bio.toLowerCase().includes(query))
-                );
-
-                if (filtered.length === 0) {
-                    container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:30px;">لا توجد حسابات مطابقة لـ "${query}"</p>`;
-                    return;
-                }
-
+                const filtered = allUsers.filter(u => u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query)));
+                if (filtered.length === 0) { container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:30px;">لا توجد نتائج</p>`; return; }
                 container.innerHTML = filtered.map(u => {
                     const priv = u.privacy || {};
                     const showBio = !priv.bio || priv.bio === 'everyone' || (currentUser && u.username === currentUser.username);
+                    const frameClass = 'frame-' + (u.active_frame || 'default');
+                    const avatarInner = u.photo_url ? `<img src="${u.photo_url}">` : (u.avatar || '😎');
                     return `
                     <div class="user-row" onclick="openChatWith('${u.username}')">
                         <div class="user-right">
-                            <div class="avatar-circle">
-                                ${u.avatar || '😎'}
-                                <span class="online-dot"></span>
-                            </div>
+                            <div class="avatar-circle ${frameClass}">${avatarInner}<span class="online-dot"></span></div>
                             <div class="user-meta">
                                 <div class="user-name">${u.username} ${currentUser && u.username === currentUser.username ? '(أنت)' : ''}</div>
                                 <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
@@ -415,120 +395,211 @@
                     </div>`;
                 }).join('');
             } else {
-                const filteredGroups = sampleGroups.filter(g =>
-                    g.name.toLowerCase().includes(query) || g.bio.toLowerCase().includes(query)
-                );
-
+                const filteredGroups = sampleGroups.filter(g => g.name.toLowerCase().includes(query) || g.bio.toLowerCase().includes(query));
                 container.innerHTML = filteredGroups.map(g => `
                     <div class="user-row" onclick="openChatWith('${g.name}')">
                         <div class="user-right">
-                            <div class="avatar-circle" style="border-color:#facc15;">
-                                ${g.avatar}
-                            </div>
-                            <div class="user-meta">
-                                <div class="user-name">${g.name}</div>
-                                <div class="user-bio">${g.bio}</div>
-                            </div>
+                            <div class="avatar-circle frame-gold">${g.avatar}</div>
+                            <div class="user-meta"><div class="user-name">${g.name}</div><div class="user-bio">${g.bio}</div></div>
                         </div>
                         <div class="user-time">${g.time}</div>
-                    </div>
-                `).join('');
+                    </div>`).join('');
             }
         }
-        // ================= [ الجزء 6 من 6 - برمجة الملف الشخصي والتنقل ] =================
-        const ALL_AVATARS = ['😎', '👩‍🎤', '🧕', '🧑‍🚀', '🦊', '👸', '🧙‍♀️', '🧑‍💻', '🌸', '🦁', '🐼', '👑'];
-        let selectedAvatarTemp = '😎';
-
-        function openChatWith(targetName) {
-            showToast(`سيتم فتح محادثة مع: ${targetName} (الخطوة القادمة) 💬`);
-        }
+<!-- ================= [ الجزء 6أ - برمجة التنقل والمتجر ] ================= -->
+        function openChatWith(targetName) { showToast(`سيتم فتح محادثة مع: ${targetName} (الخطوة القادمة) 💬`); }
+        function goToStore() { selectNav(document.getElementById('nav-store'), 'المتجر'); }
 
         function selectNav(btn, pageName) {
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('page-title').innerText = pageName;
 
-            const tabsBar = document.querySelector('.tabs-bar');
-            const searchSec = document.querySelector('.search-section');
-            const feedList = document.getElementById('feed-container');
-            const profileView = document.getElementById('profile-view');
+            document.getElementById('search-tabs').style.display = pageName === 'بحث' ? 'flex' : 'none';
+            document.getElementById('search-bar-wrap').style.display = pageName === 'بحث' ? 'flex' : 'none';
+            document.getElementById('feed-container').style.display = pageName === 'بحث' ? 'block' : 'none';
+            document.getElementById('store-view').style.display = pageName === 'المتجر' ? 'block' : 'none';
+            document.getElementById('profile-view').style.display = pageName === 'ملفي الشخصي' ? 'block' : 'none';
 
-            if (pageName === 'بحث') {
-                tabsBar.style.display = 'flex';
-                searchSec.style.display = 'flex';
-                feedList.style.display = 'block';
-                profileView.style.display = 'none';
-                loadUsersList();
-            } else if (pageName === 'ملفي الشخصي') {
-                tabsBar.style.display = 'none';
-                searchSec.style.display = 'none';
-                feedList.style.display = 'none';
-                profileView.style.display = 'block';
-                renderMyProfile();
-            } else {
-                showToast(`صفحة "${pageName}" جاهزة للتعديل في الخطوة القادمة 🛠️`);
+            if (pageName === 'بحث') loadUsersList();
+            else if (pageName === 'المتجر') renderStore();
+            else if (pageName === 'ملفي الشخصي') renderMyProfile();
+            else showToast(`صفحة "${pageName}" جاهزة للتعديل في الخطوة القادمة 🛠️`);
+        }
+
+        function renderStore() {
+            if (!currentUser) return;
+            const tickets = currentUser.tickets || {};
+            const ownedFrames = currentUser.owned_frames || ['default'];
+
+            document.getElementById('store-tickets-list').innerHTML = STORE_TICKETS.map(t => {
+                const count = tickets[t.id] || 0;
+                return `
+                <div class="store-item">
+                    <div class="store-info">
+                        <div class="store-name">${t.name} ${count > 0 ? `<span style="color:#4ade80;">(لديك: ${count})</span>` : ''}</div>
+                        <div class="store-desc">${t.desc}</div>
+                    </div>
+                    <button class="buy-btn" onclick="buyTicket('${t.id}', ${t.price})">${t.price} 🪙</button>
+                </div>`;
+            }).join('');
+
+            document.getElementById('store-frames-list').innerHTML = STORE_FRAMES.map(f => {
+                const isOwned = ownedFrames.includes(f.id);
+                return `
+                <div class="store-item">
+                    <div class="store-info">
+                        <div class="store-name">${f.name}</div>
+                        <div class="store-desc">${f.desc}</div>
+                    </div>
+                    <button class="buy-btn ${isOwned ? 'owned' : ''}" onclick="buyFrame('${f.id}', ${f.price})">
+                        ${isOwned ? 'مملوك ✓' : f.price + ' 🪙'}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        async function claimFreeCoins() {
+            if (!currentUser) return;
+            const newCoins = (currentUser.coins ?? 100) + 50;
+            const { data, error } = await sb.from('chat_users').update({ coins: newCoins }).eq('id', currentUser.id).select().single();
+            if (!error && data) { currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); updateHeaderCoins(); showToast("تم إضافة 50 عملة ذهبية لرصيدك! 🪙"); }
+        }
+
+        async function buyTicket(ticketId, price) {
+            if (!currentUser) return;
+            const coins = currentUser.coins ?? 100;
+            if (coins < price) { showToast("رصيدك غير كافٍ! احصل على عملات من أعلى المتجر 🪙"); return; }
+            const tickets = Object.assign({ name: 0, country: 0, gender: 0, bio: 0, photo: 0 }, currentUser.tickets);
+            tickets[ticketId] = (tickets[ticketId] || 0) + 1;
+
+            const { data, error } = await sb.from('chat_users').update({ coins: coins - price, tickets }).eq('id', currentUser.id).select().single();
+            if (!error && data) {
+                currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+                updateHeaderCoins(); renderStore();
+                showToast("تم الشراء بنجاح! افتح ملفك الشخصي للتعديل ✅");
             }
         }
 
+        async function buyFrame(frameId, price) {
+            if (!currentUser) return;
+            const owned = currentUser.owned_frames || ['default'];
+            if (owned.includes(frameId)) { showToast("أنت تمتلك هذا الإطار بالفعل! اختره من ملفك الشخصي 🎨"); return; }
+            const coins = currentUser.coins ?? 100;
+            if (coins < price) { showToast("رصيدك غير كافٍ! 🪙"); return; }
+
+            const updatedOwned = [...owned, frameId];
+            const { data, error } = await sb.from('chat_users').update({ coins: coins - price, owned_frames: updatedOwned, active_frame: frameId }).eq('id', currentUser.id).select().single();
+            if (!error && data) {
+                currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+                updateHeaderCoins(); renderStore();
+                showToast("مبروك! تم شراء وتفعيل الإطار الجديد ✨");
+            }
+        }
+<!-- ================= [ الجزء 6ب - برمجة الملف الشخصي والحفظ ] ================= -->
         function renderMyProfile() {
             if (!currentUser) return;
             selectedAvatarTemp = currentUser.avatar || '😎';
-            document.getElementById('p-avatar-display').innerText = selectedAvatarTemp;
+            tempPhotoBase64 = currentUser.photo_url || '';
+            const activeFrame = currentUser.active_frame || 'default';
+            const tickets = currentUser.tickets || {};
+
+            const avBox = document.getElementById('p-avatar-box');
+            avBox.className = 'big-avatar frame-' + activeFrame;
+            avBox.innerHTML = tempPhotoBase64 ? `<img src="${tempPhotoBase64}">` : `<span id="p-avatar-display">${selectedAvatarTemp}</span>`;
+
             document.getElementById('p-name-display').innerText = currentUser.username;
             document.getElementById('p-bio-display').innerText = currentUser.bio || 'مستخدم جديد ✨';
-            
             const gender = currentUser.gender || 'ذكر';
             const country = currentUser.country || 'مصر 🇪🇬';
-            const nat = currentUser.nationality || 'مصري';
-
             document.getElementById('p-gender-tag').innerText = (gender === 'أنثى' ? '👩 ' : '👨 ') + gender;
             document.getElementById('p-country-tag').innerText = country;
-            document.getElementById('p-nat-tag').innerText = 'الجنسية: ' + nat;
 
             document.getElementById('p-stat-msgs').innerText = currentUser.msg_count || 0;
             document.getElementById('p-stat-friends').innerText = currentUser.friends_count || 0;
             document.getElementById('p-stat-coins').innerText = (currentUser.coins ?? 100) + ' 🪙';
 
-            document.getElementById('edit-bio').value = currentUser.bio || '';
-            document.getElementById('edit-gender').value = gender;
-            document.getElementById('edit-country').value = country;
-            document.getElementById('edit-nationality').value = nat;
+            setupLockField('name', 'edit-name', 'badge-name', currentUser.username, tickets.name > 0);
+            setupLockField('country', 'edit-country', 'badge-country', country, tickets.country > 0);
+            setupLockField('gender', 'edit-gender', 'badge-gender', gender, tickets.gender > 0);
+            setupLockField('bio', 'edit-bio', 'badge-bio', currentUser.bio || '', tickets.bio > 0);
 
-            const priv = currentUser.privacy || { messages: 'everyone', friends: 'everyone', country: 'everyone', gender: 'everyone', bio: 'everyone' };
+            const photoBadge = document.getElementById('badge-photo');
+            if (tickets.photo > 0) { photoBadge.className = 'lock-badge lock-open'; photoBadge.innerText = '🔓 متاح للرفع'; }
+            else { photoBadge.className = 'lock-badge lock-closed'; photoBadge.innerText = '🔒 اشتريها من المتجر'; }
+            document.getElementById('btn-remove-photo').style.display = tempPhotoBase64 ? 'block' : 'none';
+
+            const ownedFrames = currentUser.owned_frames || ['default'];
+            document.getElementById('edit-frame').innerHTML = STORE_FRAMES.filter(f => ownedFrames.includes(f.id))
+                .map(f => `<option value="${f.id}" ${f.id === activeFrame ? 'selected' : ''}>${f.name}</option>`).join('');
+
+            const priv = currentUser.privacy || {};
             document.getElementById('priv-messages').value = priv.messages || 'everyone';
             document.getElementById('priv-friends').value = priv.friends || 'everyone';
             document.getElementById('priv-country').value = priv.country || 'everyone';
             document.getElementById('priv-gender').value = priv.gender || 'everyone';
             document.getElementById('priv-bio').value = priv.bio || 'everyone';
 
-            renderAvatarGrid();
+            document.getElementById('avatar-picker-grid').innerHTML = ALL_AVATARS.map(av =>
+                `<div class="av-opt ${av === selectedAvatarTemp && !tempPhotoBase64 ? 'selected' : ''}" onclick="pickAvatar('${av}')">${av}</div>`).join('');
         }
 
-        function renderAvatarGrid() {
-            const grid = document.getElementById('avatar-picker-grid');
-            grid.innerHTML = ALL_AVATARS.map(av => `
-                <div class="av-opt ${av === selectedAvatarTemp ? 'selected' : ''}" onclick="pickAvatar('${av}')">${av}</div>
-            `).join('');
+        function setupLockField(key, inputId, badgeId, val, isUnlocked) {
+            const el = document.getElementById(inputId);
+            const badge = document.getElementById(badgeId);
+            el.value = val;
+            el.disabled = !isUnlocked;
+            if (isUnlocked) { badge.className = 'lock-badge lock-open'; badge.innerText = '🔓 مفتوح للتعديل'; badge.onclick = null; }
+            else { badge.className = 'lock-badge lock-closed'; badge.innerText = '🔒 مقفول (من المتجر)'; badge.onclick = goToStore; }
         }
 
-        function pickAvatar(av) {
-            selectedAvatarTemp = av;
-            document.getElementById('p-avatar-display').innerText = av;
-            renderAvatarGrid();
+        function pickAvatar(av) { selectedAvatarTemp = av; tempPhotoBase64 = ''; renderMyProfile(); }
+
+        function previewFrame() {
+            const f = document.getElementById('edit-frame').value;
+            document.getElementById('p-avatar-box').className = 'big-avatar frame-' + f;
         }
 
-        function toggleAvatarPicker() {
-            document.getElementById('avatar-picker-grid').scrollIntoView({ behavior: 'smooth' });
+        function triggerPhotoUpload() {
+            const tickets = currentUser.tickets || {};
+            if (!tickets.photo || tickets.photo <= 0) { showToast("يجب شراء (تصريح صورة من الجهاز) من المتجر أولاً 🔒"); return; }
+            document.getElementById('photo-upload-input').click();
         }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const size = 180; canvas.width = size; canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, size, size);
+                    tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('p-avatar-box').innerHTML = `<img src="${tempPhotoBase64}">`;
+                    document.getElementById('btn-remove-photo').style.display = 'block';
+                    showToast("تم تجهيز الصورة! اضغط (حفظ التعديلات) لتثبيتها 📸");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeUploadedPhoto() { tempPhotoBase64 = ''; renderMyProfile(); }
 
         async function saveProfileChanges() {
             if (!currentUser) return;
-            const updatedFields = {
+            const tickets = Object.assign({ name: 0, country: 0, gender: 0, bio: 0, photo: 0 }, currentUser.tickets);
+            const newName = document.getElementById('edit-name').value.trim();
+            const newCountry = document.getElementById('edit-country').value;
+            const newGender = document.getElementById('edit-gender').value;
+            const newBio = document.getElementById('edit-bio').value.trim();
+
+            const updates = {
                 avatar: selectedAvatarTemp,
-                bio: document.getElementById('edit-bio').value.trim() || 'مستخدم جديد ✨',
-                gender: document.getElementById('edit-gender').value,
-                country: document.getElementById('edit-country').value,
-                nationality: document.getElementById('edit-nationality').value.trim() || 'غير محدد',
+                active_frame: document.getElementById('edit-frame').value,
                 privacy: {
                     messages: document.getElementById('priv-messages').value,
                     friends: document.getElementById('priv-friends').value,
@@ -538,37 +609,32 @@
                 }
             };
 
-            const { data, error } = await sb
-                .from('chat_users')
-                .update(updatedFields)
-                .eq('id', currentUser.id)
-                .select()
-                .single();
+            if (tickets.name > 0 && newName && newName !== currentUser.username) { updates.username = newName; tickets.name--; }
+            if (tickets.country > 0 && newCountry !== currentUser.country) { updates.country = newCountry; tickets.country--; }
+            if (tickets.gender > 0 && newGender !== currentUser.gender) { updates.gender = newGender; tickets.gender--; }
+            if (tickets.bio > 0 && newBio !== currentUser.bio) { updates.bio = newBio; tickets.bio--; }
+            if (tickets.photo > 0 && tempPhotoBase64 !== (currentUser.photo_url || '')) { updates.photo_url = tempPhotoBase64; tickets.photo--; }
+            else if (!tempPhotoBase64) { updates.photo_url = ''; }
 
-            if (error) {
-                showToast("حدث خطأ أثناء الحفظ: " + error.message);
-                return;
-            }
+            updates.tickets = tickets;
 
-            currentUser = data;
-            localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+            const { data, error } = await sb.from('chat_users').update(updates).eq('id', currentUser.id).select().single();
+            if (error) { showToast("خطأ أثناء الحفظ (ربما الاسم مستخدم): " + error.message); return; }
+
+            currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
             renderMyProfile();
-            showToast("تم حفظ بياناتك وإعدادات الخصوصية بنجاح ✅");
+            showToast("تم حفظ التعديلات بنجاح ✅");
         }
 
         function logoutAccount() {
-            localStorage.removeItem('chatAppUser');
-            currentUser = null;
+            localStorage.removeItem('chatAppUser'); currentUser = null;
             document.getElementById('app-screen').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
         }
 
         function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+            const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block';
+            clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
         }
     </script>
 </body>
