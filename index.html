@@ -19,8 +19,7 @@
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
 <!-- ================= [ الجزء 2 من 6 - التصميم والواجهة ] ================= -->
-    <!-- ================= [ الجزء 1 من 8 - التصميم والواجهة ] ================= -->
-    <style>
+        <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
@@ -60,8 +59,14 @@
         .user-bio { font-size: 12px; color: #a1a1aa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-time { color: #4ade80; font-size: 12px; font-weight: 600; direction: ltr; margin-right: 10px; }
         .unread-badge { background: #facc15; color: #0b0b0c; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 12px; margin-top: 4px; display: inline-block; }
-<!-- ================= [ الجزء 2 من 8 - الإطارات والدردشة ] ================= -->
-     <!-- ================= [ الجزء 2 من 8 - الإطارات والدردشة وتوافق الشاشات ] ================= -->
+
+        /* تنسيق أزرار طلبات الصداقة */
+        .friend-btn { padding: 5px 11px; border-radius: 10px; border: none; font-size: 11px; font-weight: 800; cursor: pointer; margin-right: 6px; transition: 0.2s; }
+        .btn-add { background: #3b82f6; color: #fff; }
+        .btn-pending { background: #27272a; color: #a1a1aa; cursor: default; }
+        .btn-accept { background: #22c55e; color: #0b0b0c; }
+        .btn-reject { background: #ef4444; color: #fff; }
+        .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; cursor: default; }
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -124,16 +129,8 @@
         .chat-input-bar input { flex: 1; background: #0b0b0c; border: 1px solid #27272a; border-radius: 20px; padding: 10px 15px; color: #fff; font-size: 14px; outline: none; text-align: right; }
         .send-msg-btn { background: #facc15; color: #0b0b0c; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-        /* ================= توافق الشاشات (موبايل - تابلت - لابتوب) ================= */
-        body {
-            height: 100vh;
-            height: 100dvh;
-        }
-
-        #app-screen, #chat-room-screen {
-            height: 100vh;
-            height: 100dvh;
-        }
+        body { height: 100vh; height: 100dvh; }
+        #app-screen, #chat-room-screen { height: 100vh; height: 100dvh; }
 
         @media (max-width: 380px) {
             .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -143,62 +140,18 @@
         }
 
         @media (min-width: 600px) {
-            body {
-                background: radial-gradient(circle at top, #18181b 0%, #09090b 100%);
-                align-items: center;
-                justify-content: center;
-                padding: 16px;
-            }
-
-            #app-screen {
-                max-width: 680px;
-                height: calc(100dvh - 32px);
-                border: 1px solid #27272a;
-                border-radius: 24px;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-                overflow: hidden;
-            }
-
-            .bottom-nav {
-                position: absolute;
-                max-width: 100%;
-                border-radius: 0 0 24px 24px;
-            }
-
-            #chat-room-screen {
-                max-width: 680px;
-                height: calc(100dvh - 32px);
-                top: 16px;
-                bottom: 16px;
-                border: 1px solid #27272a;
-                border-radius: 24px;
-                overflow: hidden;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-            }
-
-            .auth-box {
-                max-width: 440px;
-                padding: 32px;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-            }
-
-            #register-screen > div {
-                max-width: 640px !important;
-                background: #121214;
-                border: 1px solid #27272a;
-                border-radius: 24px;
-                padding: 24px;
-                margin-top: 10px;
-            }
-
+            body { background: radial-gradient(circle at top, #18181b 0%, #09090b 100%); align-items: center; justify-content: center; padding: 16px; }
+            #app-screen { max-width: 680px; height: calc(100dvh - 32px); border: 1px solid #27272a; border-radius: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); overflow: hidden; }
+            .bottom-nav { position: absolute; max-width: 100%; border-radius: 0 0 24px 24px; }
+            #chat-room-screen { max-width: 680px; height: calc(100dvh - 32px); top: 16px; bottom: 16px; border: 1px solid #27272a; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); }
+            .auth-box { max-width: 440px; padding: 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); }
+            #register-screen > div { max-width: 640px !important; background: #121214; border: 1px solid #27272a; border-radius: 24px; padding: 24px; margin-top: 10px; }
             .avatar-grid { grid-template-columns: repeat(8, 1fr); }
             .msg-bubble { max-width: 65%; font-size: 15px; }
             .user-row:hover { background: rgba(255, 255, 255, 0.03); border-radius: 12px; padding-right: 8px; padding-left: 8px; }
         }
     </style>
 </head>
-
-<!-- ================= [ الجزء 3 من 8 - الدخول وإنشاء الحساب ] ================= -->
 <body>
     <div id="auth-screen">
         <div class="auth-box">
@@ -265,7 +218,6 @@
             <button class="btn-yellow" id="btn-submit-reg" onclick="submitNewAccount()">إنشاء الحساب والدخول 🚀</button>
         </div>
     </div>
-<!-- ================= [ الجزء 4 من 8 - البحث والمحادثات والمتجر ] ================= -->
     <div id="app-screen">
         <div class="top-header">
             <h2 id="page-title">بحث</h2>
@@ -291,6 +243,11 @@
         </div>
 
         <div class="page-view" id="chats-view">
+            <div id="friend-requests-section" style="display:none; margin-bottom:16px; background:#161618; border:1px solid #3b82f6; border-radius:16px; padding:12px;">
+                <div style="font-size:13px; font-weight:900; color:#3b82f6; margin-bottom:8px;">👥 طلبات صداقة جديدة</div>
+                <div id="friend-requests-list"></div>
+            </div>
+
             <div id="conversations-list">
                 <p style="text-align:center; color:#71717a; margin-top:40px;">لا توجد محادثات بعد، اضغط على أي شخص في البحث لمراسلته 💬</p>
             </div>
@@ -318,7 +275,6 @@
                 <div id="store-frames-list"></div>
             </div>
         </div>
-<!-- ================= [ الجزء 5 من 8 - الملف الشخصي ونافذة الشات ] ================= -->
         <div class="page-view" id="profile-view">
             <div class="profile-hero">
                 <div class="big-avatar frame-default" id="p-avatar-box">
@@ -422,11 +378,11 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-<!-- ================= [ الجزء 6 من 8 - البيانات والتسجيل والدخول ] ================= -->
     <script>
         let currentUser = null;
         let currentTab = 'profiles';
         let allUsers = [];
+        let allFriendships = [];
         let tempPhotoBase64 = null;
         let regAvatarSelected = '😎';
         let activeChatPartner = null;
@@ -560,8 +516,6 @@
             await sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', data.id);
             currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
-<!-- ================= [ الجزء 7 من 10 - الدخول والبحث ] ================= -->
-  <!-- ================= [ الجزء 7 من 10 - الدخول والبحث (المتصلين الآن فقط) ] ================= -->
         let onlineHeartbeat = null;
         let usersRefreshInterval = null;
 
@@ -607,7 +561,24 @@
 
         async function loadUsersList() {
             const { data, error } = await sb.from('chat_users').select('*').order('last_seen', { ascending: false });
+            if (currentUser) {
+                const { data: fData } = await sb.from('chat_friends')
+                    .select('*')
+                    .or(`sender.eq.${currentUser.username},receiver.eq.${currentUser.username}`);
+                allFriendships = fData || [];
+                updateMyFriendsCount();
+            }
             if (!error && data) { allUsers = data; filterList(); }
+        }
+
+        async function updateMyFriendsCount() {
+            if (!currentUser) return;
+            const acceptedCount = allFriendships.filter(f => f.status === 'accepted').length;
+            if (currentUser.friends_count !== acceptedCount) {
+                currentUser.friends_count = acceptedCount;
+                localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+                await sb.from('chat_users').update({ friends_count: acceptedCount }).eq('id', currentUser.id);
+            }
         }
 
         function switchTab(tab) {
@@ -650,16 +621,41 @@
                     const showBio = !priv.bio || priv.bio === 'everyone' || (currentUser && u.username === currentUser.username);
                     const frameClass = 'frame-' + (u.active_frame || 'default');
                     const avatarInner = u.photo_url ? `<img src="${u.photo_url}">` : (u.avatar || '😎');
+                    const isMe = currentUser && u.username === currentUser.username;
+
+                    let friendActionHTML = '';
+                    if (!isMe && currentUser) {
+                        const rel = allFriendships.find(f =>
+                            (f.sender === currentUser.username && f.receiver === u.username) ||
+                            (f.receiver === currentUser.username && f.sender === u.username)
+                        );
+
+                        if (!rel) {
+                            friendActionHTML = `<button class="friend-btn btn-add" onclick="event.stopPropagation(); sendFriendRequest('${u.username}')">إضافة صديق ➕</button>`;
+                        } else if (rel.status === 'accepted') {
+                            friendActionHTML = `<span class="friend-btn btn-friend">صديق ✓</span>`;
+                        } else if (rel.sender === currentUser.username) {
+                            friendActionHTML = `<span class="friend-btn btn-pending">تم الإرسال ⏳</span>`;
+                        } else {
+                            friendActionHTML = `
+                                <button class="friend-btn btn-accept" onclick="event.stopPropagation(); respondFriendRequest(${rel.id}, 'accept')">قبول ✓</button>
+                                <button class="friend-btn btn-reject" onclick="event.stopPropagation(); respondFriendRequest(${rel.id}, 'reject')">رفض ✕</button>
+                            `;
+                        }
+                    }
+
                     return `
                     <div class="user-row" onclick="openChatWith('${u.username}')">
                         <div class="user-right">
                             <div class="avatar-circle ${frameClass}">${avatarInner}<span class="online-dot"></span></div>
                             <div class="user-meta">
-                                <div class="user-name">${u.username} ${currentUser && u.username === currentUser.username ? '(أنت)' : ''}</div>
+                                <div class="user-name">${u.username} ${isMe ? '(أنت)' : ''}</div>
                                 <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
                             </div>
                         </div>
-                        <div class="user-time" style="color:#4ade80;">متصل الآن 🟢</div>
+                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                            ${friendActionHTML}
+                        </div>
                     </div>`;
                 }).join('');
             } else {
@@ -674,9 +670,54 @@
                     </div>`).join('');
             }
         }
+        async function sendFriendRequest(targetUsername) {
+            if (!currentUser) return;
+            const { error } = await sb.from('chat_friends').insert([{
+                sender: currentUser.username,
+                receiver: targetUsername,
+                status: 'pending'
+            }]);
 
+            if (error) { showToast("حدث خطأ: " + error.message); return; }
+            showToast(`تم إرسال طلب صداقة إلى ${targetUsername} 📨`);
+            await loadUsersList();
+        }
 
-<!-- ================= [ الجزء 8 من 10 - الدردشة الفورية ] ================= -->
+        async function respondFriendRequest(requestId, action) {
+            if (action === 'accept') {
+                const { error } = await sb.from('chat_friends').update({ status: 'accepted' }).eq('id', requestId);
+                if (!error) showToast("أصبحتما أصدقاء الآن! 🎉👥");
+            } else {
+                const { error } = await sb.from('chat_friends').delete().eq('id', requestId);
+                if (!error) showToast("تم رفض طلب الصداقة ❌");
+            }
+            await loadUsersList();
+            renderFriendRequests();
+            checkUnreadMessages();
+        }
+
+        function renderFriendRequests() {
+            if (!currentUser) return;
+            const incoming = allFriendships.filter(f => f.receiver === currentUser.username && f.status === 'pending');
+            const section = document.getElementById('friend-requests-section');
+            const list = document.getElementById('friend-requests-list');
+
+            if (incoming.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            list.innerHTML = incoming.map(req => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #27272a;">
+                    <span style="font-size:14px; font-weight:700; color:#fff;">👤 ${req.sender}</span>
+                    <div>
+                        <button class="friend-btn btn-accept" onclick="respondFriendRequest(${req.id}, 'accept')">قبول ✓</button>
+                        <button class="friend-btn btn-reject" onclick="respondFriendRequest(${req.id}, 'reject')">رفض ✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
         function startRealtimeMessages() {
             if (!currentUser) return;
             if (chatSubscription) sb.removeChannel(chatSubscription);
@@ -695,13 +736,20 @@
                         }
                     }
                 })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_friends' }, async () => {
+                    await loadUsersList();
+                    checkUnreadMessages();
+                    if (document.getElementById('chats-view').style.display === 'block') renderFriendRequests();
+                })
                 .subscribe();
         }
 
         async function checkUnreadMessages() {
             if (!currentUser) return;
-            const { data } = await sb.from('chat_messages').select('id').eq('receiver', currentUser.username).eq('is_read', false);
-            document.getElementById('chats-unread-dot').style.display = (data && data.length > 0) ? 'block' : 'none';
+            const { data: msgData } = await sb.from('chat_messages').select('id').eq('receiver', currentUser.username).eq('is_read', false);
+            const { data: reqData } = await sb.from('chat_friends').select('id').eq('receiver', currentUser.username).eq('status', 'pending');
+            const hasNotif = (msgData && msgData.length > 0) || (reqData && reqData.length > 0);
+            document.getElementById('chats-unread-dot').style.display = hasNotif ? 'block' : 'none';
         }
 
         async function openChatWith(targetName) {
@@ -727,7 +775,6 @@
             checkUnreadMessages();
             if (document.getElementById('chats-view').style.display === 'block') loadConversationsList();
         }
-
         async function loadChatMessages(partnerName) {
             if (!currentUser) return;
             await sb.from('chat_messages')
@@ -787,6 +834,9 @@
 
         async function loadConversationsList() {
             if (!currentUser) return;
+            await loadUsersList();
+            renderFriendRequests();
+
             const { data } = await sb.from('chat_messages')
                 .select('*')
                 .or(`sender.eq.${currentUser.username},receiver.eq.${currentUser.username}`)
@@ -831,7 +881,6 @@
                 </div>`;
             }).join('');
         }
-
         function goToStore() { selectNav(document.getElementById('nav-store'), 'المتجر'); }
 
         function selectNav(btn, pageName) {
@@ -852,7 +901,7 @@
             else if (pageName === 'ملفي الشخصي') renderMyProfile();
             else showToast(`صفحة "${pageName}" قيد التجهيز 🛠️`);
         }
-<!-- ================= [ الجزء 9 من 10 - المتجر والمكافآت ] ================= -->
+
         function updateRewardUI() {
             if (!currentUser) return;
             const titleEl = document.getElementById('reward-title');
@@ -925,7 +974,6 @@
                 </div>`;
             }).join('');
         }
-
         async function claimFreeCoins() {
             if (!currentUser) return;
             const btn = document.getElementById('btn-claim-reward');
@@ -966,7 +1014,6 @@
             const { data, error } = await sb.from('chat_users').update({ coins: coins - price, owned_frames: updatedOwned, active_frame: frameId }).eq('id', currentUser.id).select().single();
             if (!error && data) { currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); updateHeaderCoins(); renderStore(); showToast("مبروك! تم تفعيل الإطار الجديد ✨"); }
         }
-<!-- ================= [ الجزء 10 من 10 - الملف الشخصي ونهاية الكود ] ================= -->
         function renderMyProfile() {
             if (!currentUser) return;
             selectedAvatarTemp = currentUser.avatar || '😎';
@@ -1057,7 +1104,6 @@
         }
 
         function removeUploadedPhoto() { tempPhotoBase64 = ''; renderMyProfile(); }
-
         async function saveProfileChanges() {
             if (!currentUser) return;
             const tickets = Object.assign({ name: 0, country: 0, gender: 0, bio: 0, photo: 0 }, currentUser.tickets);
