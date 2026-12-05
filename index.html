@@ -1,11 +1,13 @@
+<!-- ================= [ الجزء 1 من 6 - الرأس والتصميم ] ================= -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>تطبيق الدردشة | بحث</title>
+    <title>تطبيق الدردشة</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+        @import url('https://googleapis.com');
+        /* --- استكمال الجزء 1 بدون روابط (نعدل التنسيقات من هنا) --- */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
@@ -50,8 +52,33 @@
         .nav-btn svg { width: 24px; height: 24px; fill: currentColor; }
         .nav-btn.active { color: #facc15; }
         #toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); background: #27272a; color: #facc15; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; display: none; z-index: 90; }
+
+        /* تنسيقات صفحة الملف الشخصي */
+        #profile-view { display: none; flex: 1; overflow-y: auto; padding: 12px 16px 85px; }
+        .profile-hero { background: #161618; border: 1px solid #27272a; border-radius: 20px; padding: 20px 16px; text-align: center; margin-bottom: 14px; }
+        .big-avatar { width: 82px; height: 82px; border-radius: 50%; background: #27272a; border: 3px solid #facc15; display: flex; align-items: center; justify-content: center; font-size: 42px; margin: 0 auto 10px; position: relative; cursor: pointer; }
+        .edit-badge { position: absolute; bottom: 0; left: 0; background: #facc15; color: #0b0b0c; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+        .profile-tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+        .p-tag { background: #27272a; color: #e4e4e7; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #27272a; padding-top: 14px; }
+        .stat-card { background: #0b0b0c; border-radius: 12px; padding: 8px 4px; }
+        .stat-num { font-size: 17px; font-weight: 900; color: #facc15; }
+        .stat-lbl { font-size: 11px; color: #a1a1aa; }
+        .section-card { background: #161618; border: 1px solid #27272a; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+        .section-title { font-size: 15px; font-weight: 900; color: #facc15; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+        .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
+        .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
+        .form-label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; text-align: right; }
+        .p-input, .p-select { width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #27272a; background: #0b0b0c; color: #fff; font-size: 13px; outline: none; text-align: right; }
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .privacy-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #27272a; font-size: 13px; }
+        .privacy-row:last-child { border-bottom: none; }
+        .priv-select { background: #0b0b0c; color: #facc15; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; outline: none; }
+        .btn-logout { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.12); color: #f87171; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 4px; }
     </style>
 </head>
+<!-- ================= [ الجزء 2 من 6 - تسجيل الدخول والبحث ] ================= -->
 <body>
     <div id="auth-screen">
         <div class="auth-box">
@@ -89,6 +116,122 @@
         <div class="feed-list" id="feed-container">
             <p style="text-align:center; color:#71717a; margin-top:30px;">جاري تحميل الحسابات...</p>
         </div>
+<!-- ================= [ الجزء 3 من 6 - الملف الشخصي والشريط السفلي ] ================= -->
+        <div id="profile-view">
+            <div class="profile-hero">
+                <div class="big-avatar" onclick="toggleAvatarPicker()">
+                    <span id="p-avatar-display">😎</span>
+                    <span class="edit-badge">✏️</span>
+                </div>
+                <h3 id="p-name-display" style="font-size:19px; font-weight:900;">المستخدم</h3>
+                <p id="p-bio-display" style="font-size:13px; color:#a1a1aa; margin-top:3px;">نبذة عني...</p>
+                <div class="profile-tags">
+                    <span class="p-tag" id="p-gender-tag">👨 ذكر</span>
+                    <span class="p-tag" id="p-country-tag">🇪🇬 مصر</span>
+                    <span class="p-tag" id="p-nat-tag">الجنسية: مصري</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-num" id="p-stat-msgs">0</div>
+                        <div class="stat-lbl">الرسائل</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="p-stat-friends">0</div>
+                        <div class="stat-lbl">الأصدقاء</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="p-stat-coins">100 🪙</div>
+                        <div class="stat-lbl">الرصيد</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">✏️ تعديل البيانات الشخصية</div>
+                <div class="avatar-grid" id="avatar-picker-grid"></div>
+
+                <label class="form-label">النبذة الشخصية (Bio)</label>
+                <input type="text" id="edit-bio" class="p-input" placeholder="اكتب اهتماماتك أو نبذة عنك...">
+
+                <div class="two-cols">
+                    <div>
+                        <label class="form-label">النوع</label>
+                        <select id="edit-gender" class="p-select">
+                            <option value="ذكر">ذكر 👨</option>
+                            <option value="أنثى">أنثى 👩</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">الدولة</label>
+                        <select id="edit-country" class="p-select">
+                            <option value="مصر 🇪🇬">مصر 🇪🇬</option>
+                            <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
+                            <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
+                            <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
+                            <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
+                            <option value="العراق 🇮🇶">العراق 🇮🇶</option>
+                            <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
+                            <option value="الجزائر 🇩🇿">الجزائر 🇩🇿</option>
+                            <option value="فلسطين 🇵🇸">فلسطين 🇵🇸</option>
+                            <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
+                            <option value="أخرى 🌍">أخرى 🌍</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="form-label">الجنسية</label>
+                <input type="text" id="edit-nationality" class="p-input" placeholder="مثال: مصري، سعودي، أردني...">
+
+                <button class="btn-yellow" onclick="saveProfileChanges()">حفظ التعديلات ✅</button>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">🔒 إعدادات الخصوصية (من يرى بياناتك؟)</div>
+                <div class="privacy-row">
+                    <span>💬 عدد الرسائل</span>
+                    <select id="priv-messages" class="priv-select">
+                        <option value="everyone">الجميع 🌍</option>
+                        <option value="friends">الأصدقاء فقط 👥</option>
+                        <option value="nobody">لا أحد 🔒</option>
+                    </select>
+                </div>
+                <div class="privacy-row">
+                    <span>👥 عدد الأصدقاء</span>
+                    <select id="priv-friends" class="priv-select">
+                        <option value="everyone">الجميع 🌍</option>
+                        <option value="friends">الأصدقاء فقط 👥</option>
+                        <option value="nobody">لا أحد 🔒</option>
+                    </select>
+                </div>
+                <div class="privacy-row">
+                    <span>🌍 الدولة والجنسية</span>
+                    <select id="priv-country" class="priv-select">
+                        <option value="everyone">الجميع 🌍</option>
+                        <option value="friends">الأصدقاء فقط 👥</option>
+                        <option value="nobody">لا أحد 🔒</option>
+                    </select>
+                </div>
+                <div class="privacy-row">
+                    <span>👤 النوع (ذكر / أنثى)</span>
+                    <select id="priv-gender" class="priv-select">
+                        <option value="everyone">الجميع 🌍</option>
+                        <option value="friends">الأصدقاء فقط 👥</option>
+                        <option value="nobody">لا أحد 🔒</option>
+                    </select>
+                </div>
+                <div class="privacy-row">
+                    <span>📝 النبذة الشخصية (Bio)</span>
+                    <select id="priv-bio" class="priv-select">
+                        <option value="everyone">الجميع 🌍</option>
+                        <option value="friends">الأصدقاء فقط 👥</option>
+                        <option value="nobody">لا أحد 🔒</option>
+                    </select>
+                </div>
+                <button class="btn-outline" style="margin-top:12px;" onclick="saveProfileChanges()">حفظ إعدادات الخصوصية 🔐</button>
+            </div>
+
+            <button class="btn-logout" onclick="logoutAccount()">تسجيل الخروج من الحساب 🚪</button>
+        </div>
 
         <div id="toast"></div>
 
@@ -110,13 +253,14 @@
             </button>
         </nav>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- ================= [ الجزء 4 من 6 - روابط السيرفر وقاعدة البيانات ] ================= -->
+    <script src="https://jsdelivr.net"></script>
     <script>
-        const SUPABASE_URL = "https://tgdikrydcaipmhdqxvon.supabase.co";
+        const SUPABASE_URL = "https://supabase.co";
         const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+        // --- استكمال الجزء 4 بدون روابط (نعدل البرمجة من هنا) ---
+        // ================= [ الجزء 5 من 6 - برمجة الدخول والبحث ] =================
         let currentUser = null;
         let currentTab = 'profiles';
         let allUsers = [];
@@ -252,7 +396,10 @@
                     return;
                 }
 
-                container.innerHTML = filtered.map(u => `
+                container.innerHTML = filtered.map(u => {
+                    const priv = u.privacy || {};
+                    const showBio = !priv.bio || priv.bio === 'everyone' || (currentUser && u.username === currentUser.username);
+                    return `
                     <div class="user-row" onclick="openChatWith('${u.username}')">
                         <div class="user-right">
                             <div class="avatar-circle">
@@ -261,12 +408,12 @@
                             </div>
                             <div class="user-meta">
                                 <div class="user-name">${u.username} ${currentUser && u.username === currentUser.username ? '(أنت)' : ''}</div>
-                                <div class="user-bio">${u.bio || 'قراءة، اهتمام'}</div>
+                                <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
                             </div>
                         </div>
                         <div class="user-time">${formatTime(u.last_seen)}</div>
-                    </div>
-                `).join('');
+                    </div>`;
+                }).join('');
             } else {
                 const filteredGroups = sampleGroups.filter(g =>
                     g.name.toLowerCase().includes(query) || g.bio.toLowerCase().includes(query)
@@ -288,6 +435,9 @@
                 `).join('');
             }
         }
+        // ================= [ الجزء 6 من 6 - برمجة الملف الشخصي والتنقل ] =================
+        const ALL_AVATARS = ['😎', '👩‍🎤', '🧕', '🧑‍🚀', '🦊', '👸', '🧙‍♀️', '🧑‍💻', '🌸', '🦁', '🐼', '👑'];
+        let selectedAvatarTemp = '😎';
 
         function openChatWith(targetName) {
             showToast(`سيتم فتح محادثة مع: ${targetName} (الخطوة القادمة) 💬`);
@@ -297,9 +447,120 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('page-title').innerText = pageName;
-            if (pageName !== 'بحث') {
+
+            const tabsBar = document.querySelector('.tabs-bar');
+            const searchSec = document.querySelector('.search-section');
+            const feedList = document.getElementById('feed-container');
+            const profileView = document.getElementById('profile-view');
+
+            if (pageName === 'بحث') {
+                tabsBar.style.display = 'flex';
+                searchSec.style.display = 'flex';
+                feedList.style.display = 'block';
+                profileView.style.display = 'none';
+                loadUsersList();
+            } else if (pageName === 'ملفي الشخصي') {
+                tabsBar.style.display = 'none';
+                searchSec.style.display = 'none';
+                feedList.style.display = 'none';
+                profileView.style.display = 'block';
+                renderMyProfile();
+            } else {
                 showToast(`صفحة "${pageName}" جاهزة للتعديل في الخطوة القادمة 🛠️`);
             }
+        }
+
+        function renderMyProfile() {
+            if (!currentUser) return;
+            selectedAvatarTemp = currentUser.avatar || '😎';
+            document.getElementById('p-avatar-display').innerText = selectedAvatarTemp;
+            document.getElementById('p-name-display').innerText = currentUser.username;
+            document.getElementById('p-bio-display').innerText = currentUser.bio || 'مستخدم جديد ✨';
+            
+            const gender = currentUser.gender || 'ذكر';
+            const country = currentUser.country || 'مصر 🇪🇬';
+            const nat = currentUser.nationality || 'مصري';
+
+            document.getElementById('p-gender-tag').innerText = (gender === 'أنثى' ? '👩 ' : '👨 ') + gender;
+            document.getElementById('p-country-tag').innerText = country;
+            document.getElementById('p-nat-tag').innerText = 'الجنسية: ' + nat;
+
+            document.getElementById('p-stat-msgs').innerText = currentUser.msg_count || 0;
+            document.getElementById('p-stat-friends').innerText = currentUser.friends_count || 0;
+            document.getElementById('p-stat-coins').innerText = (currentUser.coins ?? 100) + ' 🪙';
+
+            document.getElementById('edit-bio').value = currentUser.bio || '';
+            document.getElementById('edit-gender').value = gender;
+            document.getElementById('edit-country').value = country;
+            document.getElementById('edit-nationality').value = nat;
+
+            const priv = currentUser.privacy || { messages: 'everyone', friends: 'everyone', country: 'everyone', gender: 'everyone', bio: 'everyone' };
+            document.getElementById('priv-messages').value = priv.messages || 'everyone';
+            document.getElementById('priv-friends').value = priv.friends || 'everyone';
+            document.getElementById('priv-country').value = priv.country || 'everyone';
+            document.getElementById('priv-gender').value = priv.gender || 'everyone';
+            document.getElementById('priv-bio').value = priv.bio || 'everyone';
+
+            renderAvatarGrid();
+        }
+
+        function renderAvatarGrid() {
+            const grid = document.getElementById('avatar-picker-grid');
+            grid.innerHTML = ALL_AVATARS.map(av => `
+                <div class="av-opt ${av === selectedAvatarTemp ? 'selected' : ''}" onclick="pickAvatar('${av}')">${av}</div>
+            `).join('');
+        }
+
+        function pickAvatar(av) {
+            selectedAvatarTemp = av;
+            document.getElementById('p-avatar-display').innerText = av;
+            renderAvatarGrid();
+        }
+
+        function toggleAvatarPicker() {
+            document.getElementById('avatar-picker-grid').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function saveProfileChanges() {
+            if (!currentUser) return;
+            const updatedFields = {
+                avatar: selectedAvatarTemp,
+                bio: document.getElementById('edit-bio').value.trim() || 'مستخدم جديد ✨',
+                gender: document.getElementById('edit-gender').value,
+                country: document.getElementById('edit-country').value,
+                nationality: document.getElementById('edit-nationality').value.trim() || 'غير محدد',
+                privacy: {
+                    messages: document.getElementById('priv-messages').value,
+                    friends: document.getElementById('priv-friends').value,
+                    country: document.getElementById('priv-country').value,
+                    gender: document.getElementById('priv-gender').value,
+                    bio: document.getElementById('priv-bio').value
+                }
+            };
+
+            const { data, error } = await sb
+                .from('chat_users')
+                .update(updatedFields)
+                .eq('id', currentUser.id)
+                .select()
+                .single();
+
+            if (error) {
+                showToast("حدث خطأ أثناء الحفظ: " + error.message);
+                return;
+            }
+
+            currentUser = data;
+            localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+            renderMyProfile();
+            showToast("تم حفظ بياناتك وإعدادات الخصوصية بنجاح ✅");
+        }
+
+        function logoutAccount() {
+            localStorage.removeItem('chatAppUser');
+            currentUser = null;
+            document.getElementById('app-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
         }
 
         function showToast(msg) {
