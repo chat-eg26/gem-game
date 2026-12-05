@@ -13,6 +13,7 @@
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
 <!-- ================= [ الجزء 2 من 6 - التصميم والواجهة ] ================= -->
+    <!-- ================= [ الجزء 1 من 7 - التصميم والواجهة ] ================= -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -52,8 +53,7 @@
         .user-name { font-size: 15px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-bio { font-size: 12px; color: #a1a1aa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-time { color: #4ade80; font-size: 12px; font-weight: 600; direction: ltr; margin-right: 10px; }
-
-        /* الإطارات الملونة */
+<!-- ================= [ الجزء 2 من 7 - الإطارات والملف الشخصي ] ================= -->
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -67,7 +67,6 @@
         .nav-btn.active { color: #facc15; }
         #toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); background: #27272a; color: #facc15; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; display: none; z-index: 90; text-align: center; max-width: 90%; }
 
-        /* الملف الشخصي والمتجر */
         .page-view { display: none; flex: 1; overflow-y: auto; padding: 12px 16px 85px; }
         .profile-hero { background: #161618; border: 1px solid #27272a; border-radius: 20px; padding: 20px 16px; text-align: center; margin-bottom: 14px; }
         .big-avatar { width: 88px; height: 88px; border-radius: 50%; background: #27272a; display: flex; align-items: center; justify-content: center; font-size: 44px; margin: 0 auto 10px; position: relative; }
@@ -94,7 +93,6 @@
         .priv-select { background: #0b0b0c; color: #facc15; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; outline: none; }
         .btn-logout { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.12); color: #f87171; font-weight: 800; font-size: 14px; cursor: pointer; }
 
-        /* بطاقات المتجر */
         .store-item { display: flex; justify-content: space-between; align-items: center; background: #0b0b0c; border: 1px solid #27272a; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
         .store-info { text-align: right; }
         .store-name { font-size: 14px; font-weight: 800; color: #fff; }
@@ -103,21 +101,76 @@
         .buy-btn.owned { background: #27272a; color: #4ade80; }
     </style>
 </head>
-<!-- ================= [ الجزء 3 من 6 - الدخول والبحث والمتجر ] ================= -->
+<!-- ================= [ الجزء 3 من 7 - الدخول وإنشاء الحساب ] ================= -->
 <body>
+    <!-- شاشة تسجيل الدخول فقط -->
     <div id="auth-screen">
         <div class="auth-box">
             <h1>أهلاً بك في الشات 💬</h1>
-            <p>سجّل دخولك أو أنشئ حساباً جديداً ليظهر للآخرين</p>
+            <p>سجّل دخولك للمتابعة</p>
             <input type="text" id="login-user" class="auth-input" placeholder="اسم المستخدم">
             <input type="password" id="login-pass" class="auth-input" placeholder="كلمة المرور">
-            <input type="text" id="login-bio" class="auth-input" placeholder="نبذة عنك / اهتماماتك (مثال: قراءة، ألعاب)">
             <p id="auth-msg" style="color:#f87171; font-size:12px; margin-bottom:8px;"></p>
             <button class="btn-yellow" onclick="loginUser()">تسجيل الدخول ▶️</button>
-            <button class="btn-outline" onclick="registerUser()">إنشاء حساب جديد ✨</button>
+            <button class="btn-outline" onclick="openRegisterScreen()">إنشاء حساب جديد ✨</button>
         </div>
     </div>
 
+    <!-- شاشة إنشاء حساب جديد (إعداد الملف الشخصي لأول مرة) -->
+    <div id="register-screen" style="display:none; position:fixed; inset:0; background:#0b0b0c; z-index:110; overflow-y:auto; padding:16px;">
+        <div style="max-width:480px; margin:0 auto; padding-bottom:30px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h2 style="color:#facc15; font-size:20px; font-weight:900;">إعداد حسابك الجديد ✨</h2>
+                <button onclick="closeRegisterScreen()" style="background:#27272a; color:#fff; border:none; border-radius:10px; padding:6px 12px; font-size:12px; cursor:pointer;">رجوع ↩️</button>
+            </div>
+            <p style="color:#a1a1aa; font-size:12px; margin-bottom:14px;">اختر بياناتك بعناية! التعديل بعد إنشاء الحساب يتطلب بطاقات من المتجر 🪪</p>
+
+            <div class="section-card">
+                <div class="section-title"><span>😎 اختر شخصيتك (الأفاتار)</span></div>
+                <div class="avatar-grid" id="reg-avatar-grid"></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title"><span>📝 البيانات الأساسية</span></div>
+                <div class="field-box">
+                    <div class="field-head"><span>🪪 اسم المستخدم (مطلوب)</span></div>
+                    <input type="text" id="reg-user" class="p-input" placeholder="اكتب اسمك (حرفين على الأقل)">
+                </div>
+                <div class="field-box">
+                    <div class="field-head"><span>🔑 كلمة المرور (مطلوب)</span></div>
+                    <input type="password" id="reg-pass" class="p-input" placeholder="4 أحرف أو أرقام على الأقل">
+                </div>
+                <div class="field-box">
+                    <div class="field-head"><span>🌍 الدولة</span></div>
+                    <select id="reg-country" class="p-select"></select>
+                </div>
+                <div class="field-box">
+                    <div class="field-head"><span>👤 النوع</span></div>
+                    <select id="reg-gender" class="p-select">
+                        <option value="ذكر">ذكر 👨</option>
+                        <option value="أنثى">أنثى 👩</option>
+                    </select>
+                </div>
+                <div class="field-box">
+                    <div class="field-head"><span>💬 النبذة الشخصية واهتماماتك</span></div>
+                    <input type="text" id="reg-bio" class="p-input" placeholder="مثال: قراءة، ألعاب، سفر...">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title"><span>🔒 إعدادات الخصوصية الأولية</span></div>
+                <div class="privacy-row"><span>💬 عدد الرسائل</span><select id="reg-priv-messages" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>👥 عدد الأصدقاء</span><select id="reg-priv-friends" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>🌍 الدولة</span><select id="reg-priv-country" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>👤 النوع</span><select id="reg-priv-gender" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+                <div class="privacy-row"><span>📝 النبذة الشخصية</span><select id="reg-priv-bio" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
+            </div>
+
+            <p id="reg-msg" style="color:#f87171; font-size:13px; text-align:center; margin-bottom:10px; font-weight:700;"></p>
+            <button class="btn-yellow" id="btn-submit-reg" onclick="submitNewAccount()">إنشاء الحساب والدخول 🚀</button>
+        </div>
+    </div>
+<!-- ================= [ الجزء 4 من 7 - واجهة التطبيق والمتجر والملف الشخصي ] ================= -->
     <div id="app-screen">
         <div class="top-header">
             <h2 id="page-title">بحث</h2>
@@ -160,7 +213,8 @@
                 <div id="store-frames-list"></div>
             </div>
         </div>
-<!-- ================= [ الجزء 4 من 6 - الملف الشخصي والشريط السفلي ] ================= -->
+
+        <!-- صفحة الملف الشخصي -->
         <div class="page-view" id="profile-view">
             <div class="profile-hero">
                 <div class="big-avatar frame-default" id="p-avatar-box">
@@ -263,12 +317,13 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-<!-- ================= [ الجزء 5 من 6 - الدول والدخول والبحث ] ================= -->
+<!-- ================= [ الجزء 5 من 7 - البيانات والتسجيل والدخول ] ================= -->
     <script>
         let currentUser = null;
         let currentTab = 'profiles';
         let allUsers = [];
         let tempPhotoBase64 = null;
+        let regAvatarSelected = '😎';
 
         const WORLD_COUNTRIES = [
             "مصر 🇪🇬","السعودية 🇸🇦","الإمارات 🇦🇪","الكويت 🇰🇼","قطر 🇶🇦","البحرين 🇧🇭","عُمان 🇴🇲","الأردن 🇯🇴","فلسطين 🇵🇸","لبنان 🇱🇧","سوريا 🇸🇾","العراق 🇮🇶","اليمن 🇾🇪","ليبيا 🇱🇾","تونس 🇹🇳","الجزائر 🇩🇿","المغرب 🇲🇦","موريتانيا 🇲🇷","السودان 🇸🇩","الصومال 🇸🇴","جيبوتي 🇩🇯","جزر القمر 🇰🇲",
@@ -306,22 +361,78 @@
         let selectedAvatarTemp = '😎';
 
         window.addEventListener('load', () => {
-            const cSelect = document.getElementById('edit-country');
-            cSelect.innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            const countriesHTML = WORLD_COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('edit-country').innerHTML = countriesHTML;
+            document.getElementById('reg-country').innerHTML = countriesHTML;
+
             const saved = localStorage.getItem('chatAppUser');
             if (saved) { currentUser = JSON.parse(saved); enterApp(); }
         });
 
-        async function registerUser() {
-            const username = document.getElementById('login-user').value.trim();
-            const password = document.getElementById('login-pass').value.trim();
-            const bio = document.getElementById('login-bio').value.trim() || 'قراءة، موسيقى، صديق';
-            const msgEl = document.getElementById('auth-msg');
-            if (username.length < 2 || password.length < 4) { msgEl.innerText = "اكتب اسماً (حرفين+) وكلمة مرور (4+)."; return; }
-            const randomAvatar = ALL_AVATARS[Math.floor(Math.random() * ALL_AVATARS.length)];
-            const { data, error } = await sb.from('chat_users').insert([{ username, password, bio, avatar: randomAvatar }]).select().single();
-            if (error) { msgEl.innerText = error.code === '23505' ? "الاسم مستخدم بالفعل." : "خطأ: " + error.message; return; }
-            currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
+        function openRegisterScreen() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('register-screen').style.display = 'block';
+            renderRegAvatars();
+        }
+
+        function closeRegisterScreen() {
+            document.getElementById('register-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+        }
+
+        function renderRegAvatars() {
+            document.getElementById('reg-avatar-grid').innerHTML = ALL_AVATARS.map(av =>
+                `<div class="av-opt ${av === regAvatarSelected ? 'selected' : ''}" onclick="selectRegAvatar('${av}')">${av}</div>`
+            ).join('');
+        }
+
+        function selectRegAvatar(av) {
+            regAvatarSelected = av;
+            renderRegAvatars();
+        }
+
+        async function submitNewAccount() {
+            const username = document.getElementById('reg-user').value.trim();
+            const password = document.getElementById('reg-pass').value.trim();
+            const country = document.getElementById('reg-country').value;
+            const gender = document.getElementById('reg-gender').value;
+            const bio = document.getElementById('reg-bio').value.trim() || 'مستخدم جديد ✨';
+            const msgEl = document.getElementById('reg-msg');
+            const btn = document.getElementById('btn-submit-reg');
+
+            if (username.length < 2 || password.length < 4) {
+                msgEl.innerText = "اكتب اسماً (حرفين+) وكلمة مرور (4 أحرف أو أرقام+).";
+                return;
+            }
+
+            const privacy = {
+                messages: document.getElementById('reg-priv-messages').value,
+                friends: document.getElementById('reg-priv-friends').value,
+                country: document.getElementById('reg-priv-country').value,
+                gender: document.getElementById('reg-priv-gender').value,
+                bio: document.getElementById('reg-priv-bio').value
+            };
+
+            btn.disabled = true;
+            btn.innerText = "جاري إنشاء الحساب... ⏳";
+
+            const { data, error } = await sb.from('chat_users').insert([{
+                username, password, bio, avatar: regAvatarSelected, country, gender, privacy
+            }]).select().single();
+
+            btn.disabled = false;
+            btn.innerText = "إنشاء الحساب والدخول 🚀";
+
+            if (error) {
+                msgEl.innerText = error.code === '23505' ? "هذا الاسم مستخدم بالفعل، اختر اسماً آخر." : "خطأ: " + error.message;
+                return;
+            }
+
+            currentUser = data;
+            localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+            document.getElementById('register-screen').style.display = 'none';
+            enterApp();
+            showToast("تم إعداد حسابك بنجاح! 🎉");
         }
 
         async function loginUser() {
@@ -334,7 +445,7 @@
             await sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', data.id);
             currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
-
+<!-- ================= [ الجزء 6 من 7 - البحث والمتجر ] ================= -->
         function enterApp() {
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-screen').style.display = 'flex';
@@ -406,7 +517,7 @@
                     </div>`).join('');
             }
         }
-<!-- ================= [ الجزء 6أ - برمجة التنقل والمتجر ] ================= -->
+
         function openChatWith(targetName) { showToast(`سيتم فتح محادثة مع: ${targetName} (الخطوة القادمة) 💬`); }
         function goToStore() { selectNav(document.getElementById('nav-store'), 'المتجر'); }
 
@@ -496,7 +607,7 @@
                 showToast("مبروك! تم شراء وتفعيل الإطار الجديد ✨");
             }
         }
-<!-- ================= [ الجزء 6ب - برمجة الملف الشخصي والحفظ ] ================= -->
+<!-- ================= [ الجزء 7 من 7 - الملف الشخصي والحفظ ] ================= -->
         function renderMyProfile() {
             if (!currentUser) return;
             selectedAvatarTemp = currentUser.avatar || '😎';
