@@ -481,13 +481,32 @@
             currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
 <!-- ================= [ الجزء 7 من 10 - الدخول والبحث ] ================= -->
+    <!-- ================= [ الجزء 7 من 10 - الدخول والبحث (المتصلين الآن فقط) ] ================= -->
+        let onlineHeartbeat = null;
+
         function enterApp() {
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-screen').style.display = 'flex';
             updateHeaderCoins();
+            startOnlineHeartbeat();
             loadUsersList();
             startRealtimeMessages();
             checkUnreadMessages();
+        }
+
+        // تحديث حالة الاتصال (Online) كل 45 ثانية طالما التطبيق مفتوح
+        function startOnlineHeartbeat() {
+            if (!currentUser) return;
+            const ping = () => sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id);
+            ping();
+            clearInterval(onlineHeartbeat);
+            onlineHeartbeat = setInterval(ping, 45000);
+        }
+
+        function isUserOnline(lastSeenIso) {
+            if (!lastSeenIso) return false;
+            const diffMs = Date.now() - new Date(lastSeenIso).getTime();
+            return diffMs <= 2 * 60 * 1000; // متصل إذا كان نشطاً خلال آخر دقيقتين
         }
 
         function updateHeaderCoins() {
@@ -523,8 +542,18 @@
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const container = document.getElementById('feed-container');
             if (currentTab === 'profiles') {
-                const filtered = allUsers.filter(u => u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query)));
-                if (filtered.length === 0) { container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:30px;">لا توجد نتائج</p>`; return; }
+                // تصفية القائمة لإظهار المستخدمين المتصلين الآن (Online) فقط
+                const onlineUsers = allUsers.filter(u => isUserOnline(u.last_seen));
+
+                const filtered = onlineUsers.filter(u =>
+                    u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query))
+                );
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:40px;">لا يوجد متصلون الآن 😴</p>`;
+                    return;
+                }
+
                 container.innerHTML = filtered.map(u => {
                     const priv = u.privacy || {};
                     const showBio = !priv.bio || priv.bio === 'everyone' || (currentUser && u.username === currentUser.username);
@@ -539,7 +568,7 @@
                                 <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
                             </div>
                         </div>
-                        <div class="user-time">${formatTime(u.last_seen)}</div>
+                        <div class="user-time" style="color:#4ade80;">متصل الآن 🟢</div>
                     </div>`;
                 }).join('');
             } else {
@@ -554,6 +583,7 @@
                     </div>`).join('');
             }
         }
+
 <!-- ================= [ الجزء 8 من 10 - الدردشة الفورية ] ================= -->
         function startRealtimeMessages() {
             if (!currentUser) return;
