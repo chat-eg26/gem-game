@@ -487,8 +487,9 @@
             currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
 <!-- ================= [ الجزء 7 من 10 - الدخول والبحث ] ================= -->
-    <!-- ================= [ الجزء 7 من 10 - الدخول والبحث (المتصلين الآن فقط) ] ================= -->
+  <!-- ================= [ الجزء 7 من 10 - الدخول والبحث (المتصلين الآن فقط) ] ================= -->
         let onlineHeartbeat = null;
+        let usersRefreshInterval = null;
 
         function enterApp() {
             document.getElementById('auth-screen').style.display = 'none';
@@ -498,21 +499,32 @@
             loadUsersList();
             startRealtimeMessages();
             checkUnreadMessages();
+
+            clearInterval(usersRefreshInterval);
+            usersRefreshInterval = setInterval(() => {
+                if (document.getElementById('feed-container').style.display !== 'none') {
+                    loadUsersList();
+                }
+            }, 15000);
         }
 
-        // تحديث حالة الاتصال (Online) كل 45 ثانية طالما التطبيق مفتوح
-        function startOnlineHeartbeat() {
+        async function startOnlineHeartbeat() {
             if (!currentUser) return;
-            const ping = () => sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id);
-            ping();
+            const ping = async () => {
+                const nowISO = new Date().toISOString();
+                currentUser.last_seen = nowISO;
+                await sb.from('chat_users').update({ last_seen: nowISO }).eq('id', currentUser.id);
+            };
+            await ping();
             clearInterval(onlineHeartbeat);
-            onlineHeartbeat = setInterval(ping, 45000);
+            onlineHeartbeat = setInterval(ping, 30000);
         }
 
         function isUserOnline(lastSeenIso) {
             if (!lastSeenIso) return false;
-            const diffMs = Date.now() - new Date(lastSeenIso).getTime();
-            return diffMs <= 2 * 60 * 1000; // متصل إذا كان نشطاً خلال آخر دقيقتين
+            const timeStr = lastSeenIso.endsWith('Z') || lastSeenIso.includes('+') ? lastSeenIso : lastSeenIso + 'Z';
+            const diffMs = Date.now() - new Date(timeStr).getTime();
+            return diffMs <= 3 * 60 * 1000;
         }
 
         function updateHeaderCoins() {
@@ -548,8 +560,7 @@
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const container = document.getElementById('feed-container');
             if (currentTab === 'profiles') {
-                // تصفية القائمة لإظهار المستخدمين المتصلين الآن (Online) فقط
-                const onlineUsers = allUsers.filter(u => isUserOnline(u.last_seen));
+                const onlineUsers = allUsers.filter(u => isUserOnline(u.last_seen) || (currentUser && u.username === currentUser.username));
 
                 const filtered = onlineUsers.filter(u =>
                     u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query))
@@ -589,6 +600,7 @@
                     </div>`).join('');
             }
         }
+
 
 <!-- ================= [ الجزء 8 من 10 - الدردشة الفورية ] ================= -->
         function startRealtimeMessages() {
