@@ -18,8 +18,7 @@
         const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
-<!-- ================= [ الجزء 2 من 6 - التصميم والواجهة ] ================= -->
-        <style>
+<!-- ================= [ الجزء 2 من 6 - التصميم والواجهة ] ================= -->    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
@@ -60,13 +59,13 @@
         .user-time { color: #4ade80; font-size: 12px; font-weight: 600; direction: ltr; margin-right: 10px; }
         .unread-badge { background: #facc15; color: #0b0b0c; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 12px; margin-top: 4px; display: inline-block; }
 
-        /* تنسيق أزرار طلبات الصداقة */
         .friend-btn { padding: 5px 11px; border-radius: 10px; border: none; font-size: 11px; font-weight: 800; cursor: pointer; margin-right: 6px; transition: 0.2s; }
         .btn-add { background: #3b82f6; color: #fff; }
         .btn-pending { background: #27272a; color: #a1a1aa; cursor: default; }
         .btn-accept { background: #22c55e; color: #0b0b0c; }
         .btn-reject { background: #ef4444; color: #fff; }
-        .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; cursor: default; }
+        .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; }
+
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -95,6 +94,7 @@
         .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
         .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
+
         .field-box { margin-bottom: 12px; }
         .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
         .lock-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
@@ -152,6 +152,7 @@
         }
     </style>
 </head>
+
 <body>
     <div id="auth-screen">
         <div class="auth-box">
@@ -218,6 +219,7 @@
             <button class="btn-yellow" id="btn-submit-reg" onclick="submitNewAccount()">إنشاء الحساب والدخول 🚀</button>
         </div>
     </div>
+
     <div id="app-screen">
         <div class="top-header">
             <h2 id="page-title">بحث</h2>
@@ -243,9 +245,15 @@
         </div>
 
         <div class="page-view" id="chats-view">
-            <div id="friend-requests-section" style="display:none; margin-bottom:16px; background:#161618; border:1px solid #3b82f6; border-radius:16px; padding:12px;">
-                <div style="font-size:13px; font-weight:900; color:#3b82f6; margin-bottom:8px;">👥 طلبات صداقة جديدة</div>
-                <div id="friend-requests-list"></div>
+            <div id="friend-requests-section" style="display:none; margin-bottom:16px; background:#161618; border:1px solid #3b82f6; border-radius:16px; overflow:hidden;">
+                <div onclick="toggleFriendRequestsBox()" style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; cursor:pointer; background:rgba(59, 130, 246, 0.1);">
+                    <div style="font-size:13px; font-weight:900; color:#3b82f6; display:flex; align-items:center; gap:8px;">
+                        <span>👥 طلبات الصداقة</span>
+                        <span id="friend-requests-count" style="background:#3b82f6; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px;">0</span>
+                    </div>
+                    <span id="friend-requests-arrow" style="color:#3b82f6; font-size:12px; font-weight:900;">▼</span>
+                </div>
+                <div id="friend-requests-list" style="display:none; padding:4px 14px 10px; border-top:1px solid #27272a;"></div>
             </div>
 
             <div id="conversations-list">
@@ -275,7 +283,18 @@
                 <div id="store-frames-list"></div>
             </div>
         </div>
+
         <div class="page-view" id="profile-view">
+            <!-- لوحة تحكم الأدمن (تظهر لحساب الأدمن فقط) -->
+            <div class="section-card" id="admin-panel-card" style="display:none; border-color:#ef4444; background:rgba(239, 68, 68, 0.06);">
+                <div class="section-title" style="color:#f87171;">
+                    <span>🛡️ لوحة تحكم الأدمن - إدارة الحسابات</span>
+                    <span id="admin-users-count" style="font-size:12px; background:#ef4444; color:#fff; padding:2px 8px; border-radius:10px;">0</span>
+                </div>
+                <input type="text" id="admin-search-input" class="p-input" placeholder="ابحث عن اسم حساب لحذفه..." oninput="renderAdminUsersList()" style="margin-bottom:10px; border-color:#ef4444;">
+                <div id="admin-users-list" style="max-height:240px; overflow-y:auto;"></div>
+            </div>
+
             <div class="profile-hero">
                 <div class="big-avatar frame-default" id="p-avatar-box">
                     <span id="p-avatar-display">😎</span>
@@ -378,11 +397,14 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
+
     <script>
+        const ADMIN_USERNAME = "admin"; // <-- اكتب اسم حسابك هنا لكي تظهر لك لوحة الأدمن
         let currentUser = null;
         let currentTab = 'profiles';
         let allUsers = [];
         let allFriendships = [];
+        let isFriendRequestsOpen = false;
         let tempPhotoBase64 = null;
         let regAvatarSelected = '😎';
         let activeChatPartner = null;
@@ -516,6 +538,7 @@
             await sb.from('chat_users').update({ last_seen: new Date().toISOString() }).eq('id', data.id);
             currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); enterApp();
         }
+
         let onlineHeartbeat = null;
         let usersRefreshInterval = null;
 
@@ -633,9 +656,9 @@
                         if (!rel) {
                             friendActionHTML = `<button class="friend-btn btn-add" onclick="event.stopPropagation(); sendFriendRequest('${u.username}')">إضافة صديق ➕</button>`;
                         } else if (rel.status === 'accepted') {
-                            friendActionHTML = `<span class="friend-btn btn-friend">صديق ✓</span>`;
+                            friendActionHTML = `<button class="friend-btn btn-friend" title="اضغط لإلغاء الصداقة" onclick="event.stopPropagation(); removeFriend(${rel.id}, '${u.username}')">صديق ✓</button>`;
                         } else if (rel.sender === currentUser.username) {
-                            friendActionHTML = `<span class="friend-btn btn-pending">تم الإرسال ⏳</span>`;
+                            friendActionHTML = `<span class="friend-btn btn-pending" onclick="event.stopPropagation();">تم الإرسال ⏳</span>`;
                         } else {
                             friendActionHTML = `
                                 <button class="friend-btn btn-accept" onclick="event.stopPropagation(); respondFriendRequest(${rel.id}, 'accept')">قبول ✓</button>
@@ -653,7 +676,7 @@
                                 <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
                             </div>
                         </div>
-                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
                             ${friendActionHTML}
                         </div>
                     </div>`;
@@ -670,6 +693,15 @@
                     </div>`).join('');
             }
         }
+
+        function toggleFriendRequestsBox() {
+            isFriendRequestsOpen = !isFriendRequestsOpen;
+            const list = document.getElementById('friend-requests-list');
+            const arrow = document.getElementById('friend-requests-arrow');
+            if (list) list.style.display = isFriendRequestsOpen ? 'block' : 'none';
+            if (arrow) arrow.innerText = isFriendRequestsOpen ? '▲' : '▼';
+        }
+
         async function sendFriendRequest(targetUsername) {
             if (!currentUser) return;
             const { error } = await sb.from('chat_friends').insert([{
@@ -685,15 +717,29 @@
 
         async function respondFriendRequest(requestId, action) {
             if (action === 'accept') {
-                const { error } = await sb.from('chat_friends').update({ status: 'accepted' }).eq('id', requestId);
-                if (!error) showToast("أصبحتما أصدقاء الآن! 🎉👥");
+                const req = allFriendships.find(f => f.id === requestId);
+                if (req) req.status = 'accepted';
+                renderFriendRequests();
+                showToast("أصبحتما أصدقاء الآن! 🎉👥");
+                await sb.from('chat_friends').update({ status: 'accepted' }).eq('id', requestId);
             } else {
-                const { error } = await sb.from('chat_friends').delete().eq('id', requestId);
-                if (!error) showToast("تم رفض طلب الصداقة ❌");
+                allFriendships = allFriendships.filter(f => f.id !== requestId);
+                renderFriendRequests();
+                showToast("تم رفض طلب الصداقة ❌");
+                await sb.from('chat_friends').delete().eq('id', requestId);
             }
             await loadUsersList();
-            renderFriendRequests();
             checkUnreadMessages();
+        }
+
+        async function removeFriend(requestId, friendName) {
+            if (!confirm(`هل تريد بالتأكيد إلغاء الصداقة مع ${friendName}؟`)) return;
+            allFriendships = allFriendships.filter(f => f.id !== requestId);
+            filterList();
+            const { error } = await sb.from('chat_friends').delete().eq('id', requestId);
+            if (error) { showToast("حدث خطأ: " + error.message); return; }
+            showToast(`تم إلغاء الصداقة مع ${friendName} ❌`);
+            await loadUsersList();
         }
 
         function renderFriendRequests() {
@@ -701,23 +747,31 @@
             const incoming = allFriendships.filter(f => f.receiver === currentUser.username && f.status === 'pending');
             const section = document.getElementById('friend-requests-section');
             const list = document.getElementById('friend-requests-list');
+            const countBadge = document.getElementById('friend-requests-count');
+            const arrow = document.getElementById('friend-requests-arrow');
 
             if (incoming.length === 0) {
                 section.style.display = 'none';
+                isFriendRequestsOpen = false;
                 return;
             }
 
             section.style.display = 'block';
+            if (countBadge) countBadge.innerText = incoming.length;
+            if (list) list.style.display = isFriendRequestsOpen ? 'block' : 'none';
+            if (arrow) arrow.innerText = isFriendRequestsOpen ? '▲' : '▼';
+
             list.innerHTML = incoming.map(req => `
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #27272a;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #27272a;">
                     <span style="font-size:14px; font-weight:700; color:#fff;">👤 ${req.sender}</span>
-                    <div>
+                    <div style="display:flex; gap:6px;">
                         <button class="friend-btn btn-accept" onclick="respondFriendRequest(${req.id}, 'accept')">قبول ✓</button>
                         <button class="friend-btn btn-reject" onclick="respondFriendRequest(${req.id}, 'reject')">رفض ✕</button>
                     </div>
                 </div>
             `).join('');
         }
+
         function startRealtimeMessages() {
             if (!currentUser) return;
             if (chatSubscription) sb.removeChannel(chatSubscription);
@@ -775,6 +829,7 @@
             checkUnreadMessages();
             if (document.getElementById('chats-view').style.display === 'block') loadConversationsList();
         }
+
         async function loadChatMessages(partnerName) {
             if (!currentUser) return;
             await sb.from('chat_messages')
@@ -881,6 +936,7 @@
                 </div>`;
             }).join('');
         }
+
         function goToStore() { selectNav(document.getElementById('nav-store'), 'المتجر'); }
 
         function selectNav(btn, pageName) {
@@ -974,6 +1030,7 @@
                 </div>`;
             }).join('');
         }
+
         async function claimFreeCoins() {
             if (!currentUser) return;
             const btn = document.getElementById('btn-claim-reward');
@@ -1014,8 +1071,65 @@
             const { data, error } = await sb.from('chat_users').update({ coins: coins - price, owned_frames: updatedOwned, active_frame: frameId }).eq('id', currentUser.id).select().single();
             if (!error && data) { currentUser = data; localStorage.setItem('chatAppUser', JSON.stringify(currentUser)); updateHeaderCoins(); renderStore(); showToast("مبروك! تم تفعيل الإطار الجديد ✨"); }
         }
+
+        async function renderAdminUsersList() {
+            if (!currentUser || currentUser.username !== ADMIN_USERNAME) return;
+            const { data } = await sb.from('chat_users').select('id, username, country, avatar').order('id', { ascending: false });
+            const listEl = document.getElementById('admin-users-list');
+            const countEl = document.getElementById('admin-users-count');
+            const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+
+            if (!data) return;
+            const others = data.filter(u => u.username !== ADMIN_USERNAME && u.username.toLowerCase().includes(q));
+            if (countEl) countEl.innerText = others.length;
+
+            if (others.length === 0) {
+                listEl.innerHTML = `<p style="text-align:center; color:#71717a; font-size:12px; padding:10px;">لا توجد حسابات مطابقة</p>`;
+                return;
+            }
+
+            listEl.innerHTML = others.map(u => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 4px; border-bottom:1px solid #27272a;">
+                    <div style="text-align:right;">
+                        <div style="font-size:13px; font-weight:800; color:#fff;">${u.avatar || '😎'} ${u.username}</div>
+                        <div style="font-size:11px; color:#a1a1aa;">${u.country || ''}</div>
+                    </div>
+                    <button onclick="adminDeleteAccount(${u.id}, '${u.username}')" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer;">حذف نهائي 🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        async function adminDeleteAccount(userId, targetUsername) {
+            if (!currentUser || currentUser.username !== ADMIN_USERNAME) return;
+            if (!confirm(`⚠️ تحذير نهائي!\nهل أنت متأكد من حذف حساب (${targetUsername}) وجميع رسائله وأصدقائه نهائياً من قاعدة البيانات؟`)) return;
+
+            showToast("جاري الحذف النهائي... ⏳");
+            await sb.from('chat_messages').delete().or(`sender.eq.${targetUsername},receiver.eq.${targetUsername}`);
+            await sb.from('chat_friends').delete().or(`sender.eq.${targetUsername},receiver.eq.${targetUsername}`);
+            const { error } = await sb.from('chat_users').delete().eq('id', userId);
+
+            if (error) {
+                showToast("فشل الحذف: " + error.message);
+                return;
+            }
+
+            showToast(`تم حذف حساب (${targetUsername}) نهائياً ✅`);
+            await renderAdminUsersList();
+            await loadUsersList();
+        }
+
         function renderMyProfile() {
             if (!currentUser) return;
+            const adminCard = document.getElementById('admin-panel-card');
+            if (adminCard) {
+                if (currentUser.username === ADMIN_USERNAME) {
+                    adminCard.style.display = 'block';
+                    renderAdminUsersList();
+                } else {
+                    adminCard.style.display = 'none';
+                }
+            }
+
             selectedAvatarTemp = currentUser.avatar || '😎';
             tempPhotoBase64 = currentUser.photo_url || '';
             const activeFrame = currentUser.active_frame || 'default';
@@ -1104,6 +1218,7 @@
         }
 
         function removeUploadedPhoto() { tempPhotoBase64 = ''; renderMyProfile(); }
+
         async function saveProfileChanges() {
             if (!currentUser) return;
             const tickets = Object.assign({ name: 0, country: 0, gender: 0, bio: 0, photo: 0 }, currentUser.tickets);
@@ -1158,3 +1273,4 @@
     </script>
 </body>
 </html>
+
