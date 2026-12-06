@@ -475,7 +475,7 @@
     </div>
 <!-- ================= [ الجزء 10 من 25 - JS الثوابت والذكاء الاصطناعي لمنع الألفاظ والإباحية ] ================= -->
     <script>
-        const ADMIN_USERS = ['المدير', 'ADMIN', 'admin'];
+        const ADMIN_USERS = ['المدير', 'Admin', 'admin', 'ADMIN'];
         const OPENAI_API_KEY = ''; // اختياري: ضع مفتاح OpenAI المجاني هنا لتعزيز الفحص العميق بالذكاء الاصطناعي
 
         const AVATARS = ['😎', '🤠', '🦊', '🦁', '🐼', '🐨', '🐸', '🐵', '🦄', '🐯', '🐺', '🐱', '🐶', '🐰', '🐻', '👑', '💎', '🔥', '🚀', '⚡', '🌟', '🎮', '🎧', '🎨'];
@@ -507,13 +507,17 @@
 
         async function isMessageToxicAI(text) {
             if (!text) return false;
-            const leetMap = { '3':'ع', '7':'ح', '5':'خ', '2':'ا', '6':'ط', '9':'ق', '8':'غ', '4':'ذ', 'أ':'ا', 'إ':'ا', 'آ':'ا', 'ة':'ه', 'ى':'ي', 'ؤ':'و', 'ئ':'ي' };
+
+            const leetMap = {
+                '3':'ع', '7':'ح', '5':'خ', '2':'ا', '6':'ط', '9':'ق', '8':'غ', '4':'ذ',
+                'أ':'ا', 'إ':'ا', 'آ':'ا', 'ة':'ه', 'ى':'ي', 'ؤ':'و', 'ئ':'ي'
+            };
             const normalized = text.toLowerCase()
                 .replace(/[37526984أإآةىؤئ]/g, ch => leetMap[ch] || ch)
-                .replace(/[\u064B-\u065F\u0640\s._\-*#@!$%^&()+=/\\]/g, '')
+                .replace(/[\u064B-\u065F\u0640\s._\-*#@!$%^&()+=/\\|~`'"،؟?]/g, '')
                 .replace(/(.)\1+/g, '$1');
 
-            const egyptianAndGlobalRegex = /(سكس|بورن|نيك|شرموط|متناك|عرص|خول|قحب|زبر|بزاز|طيز|كسام|ابنال|وسخ|منيوك|ممحون|هجيبهم|نودز|porn|sex|xxx|fuck|bitch|nudes)/i;
+            const egyptianAndGlobalRegex = /(كسم|كسام|كساخت|كسبنت|كساب|كسمين|كسين|سكس|بورن|نيك|اتناك|بتناك|بيتناك|شرموط|شراميط|متناك|منايك|عرص|تعريص|معرص|خول|مخول|قحب|قحبه|زبر|ازبار|بزاز|طيز|طياز|ابنال|بنتال|وسخ|منيوك|ممحون|هجيبهم|نودز|لبوه|عاهر|دعاره|porn|sex|xxx|fuck|fucker|fucking|bitch|slut|whore|dick|pussy|asshole|nudes)/i;
             if (egyptianAndGlobalRegex.test(normalized)) return true;
 
             if (OPENAI_API_KEY && OPENAI_API_KEY.startsWith('sk-')) {
@@ -529,6 +533,7 @@
             }
             return false;
         }
+
 // ================= [ الجزء 11 من 25 - JS المتغيرات العامة وإنشاء الحساب مع فحص الذكاء الاصطناعي ] =================
         let currentUser = null;
         let allUsers = [];
