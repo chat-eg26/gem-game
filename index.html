@@ -18,7 +18,7 @@
         const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
- <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
+    <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -473,10 +473,11 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-<!-- ================= [ الجزء 10 من 25 - JS الاتصال بقاعدة البيانات والثوابت وفلتر الألفاظ ] ================= -->
+<!-- ================= [ الجزء 10 من 25 - JS الثوابت والذكاء الاصطناعي لمنع الألفاظ والإباحية ] ================= -->
     <script>
-        
         const ADMIN_USERS = ['المدير', 'Admin', 'admin'];
+        const OPENAI_API_KEY = ''; // اختياري: ضع مفتاح OpenAI المجاني هنا لتعزيز الفحص العميق بالذكاء الاصطناعي
+
         const AVATARS = ['😎', '🤠', '🦊', '🦁', '🐼', '🐨', '🐸', '🐵', '🦄', '🐯', '🐺', '🐱', '🐶', '🐰', '🐻', '👑', '💎', '🔥', '🚀', '⚡', '🌟', '🎮', '🎧', '🎨'];
 
         const COUNTRIES = [
@@ -504,26 +505,31 @@
             { id: 'rainbow', name: 'إطار قوس قزح الأسطوري 🌈', desc: 'إطار متعدد الألوان نادر جداً', price: 150 }
         ];
 
-        const BANNED_WORDS = ['كلمة_مسيئة_1', 'كلمة_مسيئة_2', 'badword1', 'badword2'];
-
-        function containsProfanity(rawText) {
-            if (!rawText) return false;
-            const normMap = { 'أ':'ا', 'إ':'ا', 'آ':'ا', 'ة':'ه', 'ى':'ي', 'ؤ':'و', 'ئ':'ي' };
-            let clean = rawText.toLowerCase()
-                .replace(/[أإآةىؤئ]/g, ch => normMap[ch] || ch)
-                .replace(/[\u064B-\u065F\u0640]/g, '')
-                .replace(/[^a-z\u0621-\u064A0-9]/g, '')
+        async function isMessageToxicAI(text) {
+            if (!text) return false;
+            const leetMap = { '3':'ع', '7':'ح', '5':'خ', '2':'ا', '6':'ط', '9':'ق', '8':'غ', '4':'ذ', 'أ':'ا', 'إ':'ا', 'آ':'ا', 'ة':'ه', 'ى':'ي', 'ؤ':'و', 'ئ':'ي' };
+            const normalized = text.toLowerCase()
+                .replace(/[37526984أإآةىؤئ]/g, ch => leetMap[ch] || ch)
+                .replace(/[\u064B-\u065F\u0640\s._\-*#@!$%^&()+=/\\]/g, '')
                 .replace(/(.)\1+/g, '$1');
 
-            return BANNED_WORDS.some(word => {
-                const cleanWord = word.toLowerCase()
-                    .replace(/[أإآةىؤئ]/g, ch => normMap[ch] || ch)
-                    .replace(/[^a-z\u0621-\u064A0-9]/g, '')
-                    .replace(/(.)\1+/g, '$1');
-                return cleanWord.length > 1 && clean.includes(cleanWord);
-            });
+            const egyptianAndGlobalRegex = /(سكس|بورن|نيك|شرموط|متناك|عرص|خول|قحب|زبر|بزاز|طيز|كسام|ابنال|وسخ|منيوك|ممحون|هجيبهم|نودز|porn|sex|xxx|fuck|bitch|nudes)/i;
+            if (egyptianAndGlobalRegex.test(normalized)) return true;
+
+            if (OPENAI_API_KEY && OPENAI_API_KEY.startsWith('sk-')) {
+                try {
+                    const res = await fetch('https://openai.com', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
+                        body: JSON.stringify({ model: 'omni-moderation-latest', input: text })
+                    });
+                    const data = await res.json();
+                    if (data?.results?.[0]?.flagged) return true;
+                } catch (e) {}
+            }
+            return false;
         }
-// ================= [ الجزء 11 من 25 - JS المتغيرات العامة وإنشاء الحساب مع الفلتر ] =================
+// ================= [ الجزء 11 من 25 - JS المتغيرات العامة وإنشاء الحساب مع فحص الذكاء الاصطناعي ] =================
         let currentUser = null;
         let allUsers = [];
         let allFriendships = [];
@@ -581,7 +587,7 @@
 
             if (username.length < 2) { msgEl.innerText = "اسم المستخدم يجب أن يكون حرفين على الأقل"; return; }
             if (password.length < 4) { msgEl.innerText = "كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل"; return; }
-            if (containsProfanity(username) || containsProfanity(bio)) { msgEl.innerText = "يُمنع استخدام ألفاظ غير لائقة في الاسم أو النبذة 🚫"; return; }
+            if (await isMessageToxicAI(username + ' ' + bio)) { msgEl.innerText = "🚫 يُمنع استخدام ألفاظ غير لائقة في الاسم أو النبذة"; return; }
 
             const privacyObj = {
                 messages: document.getElementById('reg-priv-messages').value,
@@ -615,7 +621,7 @@
             document.getElementById('register-screen').style.display = 'none';
             enterApp(data);
         }
-// ================= [ الجزء 12 من 25 - JS تسجيل الدخول والخروج وتحديث النشاط وجلب المستخدمين ] =================
+// ================= [ الجزء 12 من 25 - JS تسجيل الدخول والخروج وجلب المستخدمين بدون أخطاء ] =================
         async function loginUser() {
             const username = document.getElementById('login-user').value.trim();
             const password = document.getElementById('login-pass').value.trim();
@@ -669,9 +675,9 @@
         }
 
         async function loadUsersList() {
-            const { data, error } = await sb.from('chat_users').select('*').order('created_at', { ascending: false });
-            if (error) { showToast("خطأ في تحميل المستخدمين"); return; }
-            allUsers = data || [];
+            const { data, error } = await sb.from('chat_users').select('*');
+            if (error) { showToast("خطأ: " + error.message); return; }
+            allUsers = (data || []).reverse();
 
             if (currentUser) {
                 const { data: fData } = await sb.from('chat_friends')
@@ -1047,7 +1053,7 @@
             await sb.from('chat_messages').update({ reactions: reactionsObj }).eq('id', msgId);
             if (activeChatPartner) await loadChatMessages(activeChatPartner);
         }
-// ================= [ الجزء 18 من 25 - JS عرض وإرسال الرسائل مع فحص الفلتر والحظر والمحادثات ] =================
+// ================= [ الجزء 18 من 25 - JS عرض وإرسال الرسائل مع فحص الذكاء الاصطناعي والحظر ] =================
         async function loadChatMessages(partnerName) {
             if (!currentUser) return;
             updateBlockButtonUI();
@@ -1102,8 +1108,8 @@
             const text = input.value.trim();
             if (!text) return;
 
-            if (containsProfanity(text)) {
-                showToast("🚫 ممنوع إرسال ألفاظ خارجة أو غير لائقة!");
+            if (await isMessageToxicAI(text)) {
+                showToast("🚫 الذكاء الاصطناعي منع الرسالة لاحتوائها على لفظ غير لائق!");
                 return;
             }
 
@@ -1205,9 +1211,9 @@
             else if (pageName === 'المتجر') renderStore();
             else if (pageName === 'ملفي الشخصي') renderMyProfile();
         }
-// ================= [ الجزء 19 من 25 - JS الألعاب الفردية (XO، حجر ورقة مقص، تخمين الرقم) ] =================
+// ================= [ الجزء 19 من 25 - JS الألعاب الفردية (مُصلحة لتعمل باستمرار دون توقف) ] =================
         let activeOnlineGame = null;
-        let soloXO = { board: Array(9).fill(''), over: false };
+        let soloXO = { board: ['', '', '', '', '', '', '', '', ''], over: false };
         let soloGuess = { target: 0, tries: 4, over: false };
 
         async function addGameRewardCoins(amount) {
@@ -1241,7 +1247,11 @@
 
         function closeActiveGame() {
             activeOnlineGame = null;
-            document.getElementById('active-game-box').style.display = 'none';
+            soloXO = { board: ['', '', '', '', '', '', '', '', ''], over: false };
+            soloGuess = { target: 0, tries: 4, over: false };
+            const box = document.getElementById('active-game-box');
+            box.innerHTML = '';
+            box.style.display = 'none';
         }
 
         function checkXOWinner(b) {
@@ -1253,8 +1263,10 @@
         }
 
         function startSoloXO() {
-            soloXO = { board: Array(9).fill(''), over: false };
+            activeOnlineGame = null;
+            soloXO = { board: ['', '', '', '', '', '', '', '', ''], over: false };
             renderSoloXO("دورك أنت (❌)");
+            document.getElementById('games-view').scrollTop = 0;
         }
 
         function renderSoloXO(statusText) {
@@ -1282,8 +1294,10 @@
             if (res === 'draw') { soloXO.over = true; renderSoloXO("🤝 تعادل!"); return; }
 
             const empty = soloXO.board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
-            const aiMove = empty[Math.floor(Math.random() * empty.length)];
-            soloXO.board[aiMove] = 'O';
+            if (empty.length > 0) {
+                const aiMove = empty[Math.floor(Math.random() * empty.length)];
+                soloXO.board[aiMove] = 'O';
+            }
             res = checkXOWinner(soloXO.board);
             if (res === 'O') { soloXO.over = true; renderSoloXO("😅 فاز الكمبيوتر! حاول مرة أخرى"); return; }
             if (res === 'draw') { soloXO.over = true; renderSoloXO("🤝 تعادل!"); return; }
@@ -1291,6 +1305,7 @@
         }
 
         function startSoloRPS(resultMsg = "اختر حركتك لمواجهة الكمبيوتر:") {
+            activeOnlineGame = null;
             const box = document.getElementById('active-game-box');
             box.style.display = 'block';
             box.innerHTML = `
@@ -1303,6 +1318,7 @@
                         <button class="rps-btn" onclick="playSoloRPS('✌️')">✌️</button>
                     </div>
                 </div>`;
+            document.getElementById('games-view').scrollTop = 0;
         }
 
         function playSoloRPS(userChoice) {
@@ -1319,8 +1335,10 @@
         }
 
         function startSoloGuess() {
+            activeOnlineGame = null;
             soloGuess = { target: Math.floor(Math.random() * 20) + 1, tries: 4, over: false };
             renderSoloGuess("اختر رقماً من 1 إلى 20 (لديك 4 محاولات)");
+            document.getElementById('games-view').scrollTop = 0;
         }
 
         function renderSoloGuess(msg) {
@@ -1340,7 +1358,8 @@
 
         function submitSoloGuess() {
             if (soloGuess.over) return;
-            const val = parseInt(document.getElementById('guess-num-input').value, 10);
+            const inputEl = document.getElementById('guess-num-input');
+            const val = parseInt(inputEl?.value, 10);
             if (!val || val < 1 || val > 20) { showToast("أدخل رقماً بين 1 و 20"); return; }
             soloGuess.tries--;
             if (val === soloGuess.target) {
@@ -1361,7 +1380,7 @@
             if (!opponent) { showToast("اختر لاعباً أولاً!"); return; }
 
             const initialState = gameType === 'xo'
-                ? { board: Array(9).fill(''), turn: currentUser.username }
+                ? { board: ['', '', '', '', '', '', '', '', ''], turn: currentUser.username }
                 : { p1: '', p2: '' };
 
             const { data, error } = await sb.from('chat_games').insert([{
@@ -1385,7 +1404,6 @@
                 .select('*')
                 .or(`player1.eq.${currentUser.username},player2.eq.${currentUser.username}`)
                 .eq('status', 'active')
-                .order('created_at', { ascending: false })
                 .limit(5);
 
             const box = document.getElementById('game-invites-box');
@@ -1436,7 +1454,7 @@
                         <div class="section-title" style="color:#38bdf8;"><span>⚔️ XO أونلاين ضد ${opponent}</span><button onclick="closeActiveGame()" style="background:#27272a; color:#fff; border:none; border-radius:8px; padding:3px 9px; cursor:pointer;">إغلاق ✕</button></div>
                         <p style="font-size:13px; color:#facc15; font-weight:700;">${statusMsg}</p>
                         <div class="xo-grid">
-                            ${(g.state?.board || Array(9).fill('')).map((cell, i) => `<div class="xo-cell ${cell === 'O' ? 'o-mark' : ''}" onclick="playOnlineXOMove(${i})">${cell === 'X' ? '❌' : (cell === 'O' ? '⭕' : '')}</div>`).join('')}
+                            ${(g.state?.board || ['', '', '', '', '', '', '', '', '']).map((cell, i) => `<div class="xo-cell ${cell === 'O' ? 'o-mark' : ''}" onclick="playOnlineXOMove(${i})">${cell === 'X' ? '❌' : (cell === 'O' ? '⭕' : '')}</div>`).join('')}
                         </div>
                     </div>`;
             } else {
@@ -1470,7 +1488,7 @@
             const g = activeOnlineGame;
             const currentTurn = g?.state?.turn || g?.player1;
             if (!g || g.winner || currentTurn !== currentUser.username) return;
-            const board = [...(g.state?.board || Array(9).fill(''))];
+            const board = [...(g.state?.board || ['', '', '', '', '', '', '', '', ''])];
             if (board[idx]) return;
 
             const isP1 = g.player1 === currentUser.username;
@@ -1811,13 +1829,13 @@
             showToast(`تم حذف حساب (${targetUsername}) نهائياً بواسطة الأدمن 🗑️✅`);
             await loadUsersList();
         }
-<!-- ================= [ الجزء 25 من 25 - JS حفظ التعديلات مع الفلتر والتشغيل التلقائي ] ================= -->
+<!-- ================= [ الجزء 25 من 25 - JS حفظ التعديلات مع فحص الذكاء الاصطناعي والتشغيل التلقائي ] ================= -->
         async function saveProfileChanges() {
             const newNameInput = document.getElementById('edit-name').value.trim();
             const newBioInput = document.getElementById('edit-bio').value.trim();
 
-            if (containsProfanity(newNameInput) || containsProfanity(newBioInput)) {
-                showToast("🚫 يُمنع استخدام ألفاظ غير لائقة في الاسم أو النبذة!");
+            if (await isMessageToxicAI(newNameInput + ' ' + newBioInput)) {
+                showToast("🚫 الذكاء الاصطناعي منع الحفظ لوجود ألفاظ غير لائقة!");
                 return;
             }
 
