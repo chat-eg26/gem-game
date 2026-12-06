@@ -18,7 +18,7 @@
         const SUPABASE_KEY = "sb_publishable_WYRy1K4FcueeQXONUonyjQ_bvqAvu8P";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
-    <!-- ================= [ الجزء 1 من 18 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->    <!-- ================= [ الجزء 1 من 19 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
+ <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -31,12 +31,12 @@
         .auth-input:focus { border-color: #facc15; }
         .btn-yellow { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #facc15; color: #0b0b0c; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 6px; }
         .btn-outline { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #3f3f46; background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
-
+/* ================= [ الجزء 2 من 25 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= */
         #app-screen { display: none; flex-direction: column; height: 100vh; max-width: 520px; width: 100%; margin: 0 auto; background: #0b0b0c; position: relative; }
         .top-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 8px; }
         .top-header h2 { font-size: 22px; font-weight: 900; color: #ffffff; }
         .coins-pill { background: #1c1c1e; border: 1px solid #facc15; color: #facc15; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 900; }
-/* ================= [ الجزء 2 من 19 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= */
+
         .tabs-bar { display: flex; border-bottom: 1px solid #1f1f23; padding: 0 10px; }
         .tab-item { flex: 1; text-align: center; padding: 12px 4px; font-size: 15px; font-weight: 700; color: #71717a; cursor: pointer; position: relative; }
         .tab-item.active { color: #ffffff; }
@@ -66,7 +66,7 @@
         .btn-accept { background: #22c55e; color: #0b0b0c; }
         .btn-reject { background: #ef4444; color: #fff; }
         .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; }
-/* ================= [ الجزء 3 من 19 - الإطارات وشريط التنقل والملف الشخصي ] ================= */
+/* ================= [ الجزء 3 من 25 - تنسيق الإطارات وشريط التنقل والملف الشخصي ] ================= */
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -95,7 +95,7 @@
         .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
         .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
-<!-- ================= [ الجزء 4 من 19 - المتجر وغرفة الدردشة والريأكت والألعاب وتوافق الشاشات ] ================= -->
+<!-- ================= [ الجزء 4 من 25 - تنسيق المتجر وغرفة الشات والريأكت والألعاب وتوافق الشاشات ] ================= -->
         .field-box { margin-bottom: 12px; }
         .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
         .lock-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
@@ -175,11 +175,11 @@
         }
     </style>
 </head>
-<!-- ================= [ الجزء 5 من 19 - HTML شاشة الدخول والتسجيل ] ================= -->
+<!-- ================= [ الجزء 5 من 25 - HTML شاشة الدخول والتسجيل ] ================= -->
 <body>
     <div id="auth-screen">
         <div class="auth-box">
-            <h1>أهلاً بك في النسخه المطوره  المصريه تحت التجربه  💬</h1>
+            <h1>أهلاً بك في النسخه المطوره المصريه تحت التجربه 💬</h1>
             <p>سجّل دخولك للمتابعة</p>
             <input type="text" id="login-user" class="auth-input" placeholder="اسم المستخدم">
             <input type="password" id="login-pass" class="auth-input" placeholder="كلمة المرور">
@@ -228,7 +228,7 @@
                     <input type="text" id="reg-bio" class="p-input" placeholder="مثال: قراءة، ألعاب، سفر...">
                 </div>
             </div>
-<!-- ================= [ الجزء 6 من 19 - HTML الخصوصية بالتسجيل وقسم البحث وطلبات الصداقة ] ================= -->
+<!-- ================= [ الجزء 6 من 25 - HTML الخصوصية بالتسجيل وقسم البحث وطلبات الصداقة ] ================= -->
             <div class="section-card">
                 <div class="section-title"><span>🔒 إعدادات الخصوصية الأولية</span></div>
                 <div class="privacy-row"><span>💬 عدد الرسائل</span><select id="reg-priv-messages" class="priv-select"><option value="everyone">الجميع 🌍</option><option value="friends">الأصدقاء فقط 👥</option><option value="nobody">لا أحد 🔒</option></select></div>
@@ -272,7 +272,7 @@
                 <p style="text-align:center; color:#71717a; margin-top:40px;">لا توجد محادثات بعد، اضغط على أي شخص في البحث لمراسلته 💬</p>
             </div>
         </div>
-<!-- ================= [ الجزء 7 من 19 - HTML المتجر والملف الشخصي ولوحة تحكم الأدمن ] ================= -->
+<!-- ================= [ الجزء 7 من 25 - HTML المتجر ولوحة تحكم الأدمن والبلاغات ] ================= -->
         <div class="page-view" id="store-view">
             <div class="section-card" style="border-color:#facc15;">
                 <div class="section-title">
@@ -303,7 +303,15 @@
                     <span id="admin-users-count" style="font-size:12px; background:#ef4444; color:#fff; padding:2px 8px; border-radius:10px;">0</span>
                 </div>
                 <input type="text" id="admin-search-input" class="p-input" placeholder="ابحث عن اسم حساب لحذفه..." oninput="renderAdminUsersList()" style="margin-bottom:10px; border-color:#ef4444;">
-                <div id="admin-users-list" style="max-height:240px; overflow-y:auto;"></div>
+                <div id="admin-users-list" style="max-height:200px; overflow-y:auto;"></div>
+
+                <div style="margin-top:14px; border-top:1px solid #ef4444; padding-top:10px;">
+                    <div class="section-title" style="color:#facc15; margin-bottom:8px;">
+                        <span>🚨 البلاغات الواردة من المستخدمين</span>
+                        <span id="admin-reports-count" style="font-size:11px; background:#facc15; color:#0b0b0c; padding:2px 8px; border-radius:10px;">0</span>
+                    </div>
+                    <div id="admin-reports-list" style="max-height:240px; overflow-y:auto;"></div>
+                </div>
             </div>
 
             <div class="profile-hero">
@@ -342,7 +350,7 @@
                     <select id="edit-frame" class="p-select" onchange="previewFrame()"></select>
                 </div>
             </div>
-<!-- ================= [ الجزء 8 من 19 - HTML تعديل البيانات والألعاب وغرفة الشات وشريط التنقل ] ================= -->
+<!-- ================= [ الجزء 8 من 25 - HTML تعديل البيانات والخصوصية وصفحة الألعاب ] ================= -->
             <div class="section-card">
                 <div class="section-title"><span>✏️ تعديل البيانات (تتطلب بطاقة من المتجر)</span></div>
                 <div class="field-box">
@@ -377,10 +385,8 @@
             <button class="btn-logout" onclick="logoutAccount()">تسجيل الخروج من الحساب 🚪</button>
         </div>
 
-        <!-- صفحة الألعاب -->
         <div class="page-view" id="games-view">
             <div id="active-game-box" style="display:none; margin-bottom:14px;"></div>
-
             <div id="game-invites-box" style="display:none; margin-bottom:14px;"></div>
 
             <div class="section-card" style="border-color:#3b82f6;">
@@ -428,7 +434,7 @@
                 <button class="buy-btn" onclick="startSoloGuess()">العب الآن</button>
             </div>
         </div>
-
+<!-- ================= [ الجزء 9 من 25 - HTML غرفة الشات (الحظر والإبلاغ) وشريط التنقل السفلي ] ================= -->
         <div id="chat-room-screen">
             <div class="chat-header">
                 <div class="chat-header-right">
@@ -438,6 +444,10 @@
                         <div id="chat-target-name" style="font-weight:900; font-size:15px;">المستخدم</div>
                         <div id="chat-target-bio" style="font-size:11px; color:#4ade80;">متصل الآن</div>
                     </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button id="btn-block-user" onclick="toggleBlockUser()" style="background:#27272a; color:#f87171; border:1px solid #ef4444; border-radius:10px; padding:5px 9px; font-size:11px; font-weight:800; cursor:pointer;">حظر 🚫</button>
+                    <button onclick="reportChatUser()" style="background:#27272a; color:#facc15; border:1px solid #facc15; border-radius:10px; padding:5px 9px; font-size:11px; font-weight:800; cursor:pointer;">إبلاغ ⚠️</button>
                 </div>
             </div>
             <div class="messages-box" id="messages-box"></div>
@@ -463,15 +473,13 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-
-<!-- ================= [ الجزء 9 من 19 - JS الاتصال بقاعدة البيانات والثوابت ] ================= -->
+<!-- ================= [ الجزء 10 من 25 - JS الاتصال بقاعدة البيانات والثوابت وفلتر الألفاظ ] ================= -->
     <script>
         const SUPABASE_URL = 'https://supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnZGlrcnlkY2FpcG1oZHF4dm9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NDkzMzcsImV4cCI6MjA5MDEyNTMzN30.57B00F-xN2w5f87w4lI2f09vF43z5eD2s_c1n_dO8nE';
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const ADMIN_USERS = ['المدير', 'Admin', 'admin'];
-
         const AVATARS = ['😎', '🤠', '🦊', '🦁', '🐼', '🐨', '🐸', '🐵', '🦄', '🐯', '🐺', '🐱', '🐶', '🐰', '🐻', '👑', '💎', '🔥', '🚀', '⚡', '🌟', '🎮', '🎧', '🎨'];
 
         const COUNTRIES = [
@@ -499,7 +507,26 @@
             { id: 'rainbow', name: 'إطار قوس قزح الأسطوري 🌈', desc: 'إطار متعدد الألوان نادر جداً', price: 150 }
         ];
 
-// ================= [ الجزء 10 من 19 - JS المتغيرات العامة والتسجيل والدخول ] =================
+        const BANNED_WORDS = ['كلمة_مسيئة_1', 'كلمة_مسيئة_2', 'badword1', 'badword2'];
+
+        function containsProfanity(rawText) {
+            if (!rawText) return false;
+            const normMap = { 'أ':'ا', 'إ':'ا', 'آ':'ا', 'ة':'ه', 'ى':'ي', 'ؤ':'و', 'ئ':'ي' };
+            let clean = rawText.toLowerCase()
+                .replace(/[أإآةىؤئ]/g, ch => normMap[ch] || ch)
+                .replace(/[\u064B-\u065F\u0640]/g, '')
+                .replace(/[^a-z\u0621-\u064A0-9]/g, '')
+                .replace(/(.)\1+/g, '$1');
+
+            return BANNED_WORDS.some(word => {
+                const cleanWord = word.toLowerCase()
+                    .replace(/[أإآةىؤئ]/g, ch => normMap[ch] || ch)
+                    .replace(/[^a-z\u0621-\u064A0-9]/g, '')
+                    .replace(/(.)\1+/g, '$1');
+                return cleanWord.length > 1 && clean.includes(cleanWord);
+            });
+        }
+// ================= [ الجزء 11 من 25 - JS المتغيرات العامة وإنشاء الحساب مع الفلتر ] =================
         let currentUser = null;
         let allUsers = [];
         let allFriendships = [];
@@ -557,6 +584,7 @@
 
             if (username.length < 2) { msgEl.innerText = "اسم المستخدم يجب أن يكون حرفين على الأقل"; return; }
             if (password.length < 4) { msgEl.innerText = "كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل"; return; }
+            if (containsProfanity(username) || containsProfanity(bio)) { msgEl.innerText = "يُمنع استخدام ألفاظ غير لائقة في الاسم أو النبذة 🚫"; return; }
 
             const privacyObj = {
                 messages: document.getElementById('reg-priv-messages').value,
@@ -580,6 +608,7 @@
                 username, password, bio, country, gender,
                 avatar: regSelectedAvatar, photo_url: '', coins: 100, msg_count: 0, friends_count: 0,
                 unlocked_tickets: {}, owned_frames: ['default'], active_frame: 'default',
+                blocked_users: [],
                 privacy: privacyObj, last_claim: null, last_seen: new Date().toISOString()
             }]).select().single();
 
@@ -589,8 +618,7 @@
             document.getElementById('register-screen').style.display = 'none';
             enterApp(data);
         }
-
-// ================= [ الجزء 11 من 19 - JS الدخول والخروج وتحديث النشاط وجلب البيانات ] =================
+// ================= [ الجزء 12 من 25 - JS تسجيل الدخول والخروج وتحديث النشاط وجلب المستخدمين ] =================
         async function loginUser() {
             const username = document.getElementById('login-user').value.trim();
             const password = document.getElementById('login-pass').value.trim();
@@ -660,8 +688,7 @@
                 renderAdminUsersList();
             }
         }
-
-// ================= [ الجزء 12 (أ) - JS فلترة البحث وطلبات الصداقة ] =================
+// ================= [ الجزء 13 من 25 - JS فلترة البحث المتصلين مع استبعاد المحظورين ] =================
         function switchTab(tab) {
             currentTab = tab;
             document.getElementById('tab-profiles').classList.toggle('active', tab === 'profiles');
@@ -696,9 +723,13 @@
             updateFriendTabBadge();
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const container = document.getElementById('feed-container');
+            const myBlocked = Array.isArray(currentUser?.blocked_users) ? currentUser.blocked_users : [];
 
             if (currentTab === 'profiles') {
-                const onlineUsers = allUsers.filter(u => isUserOnline(u.last_seen) || (currentUser && u.username === currentUser.username));
+                const onlineUsers = allUsers.filter(u =>
+                    !myBlocked.includes(u.username) &&
+                    (isUserOnline(u.last_seen) || (currentUser && u.username === currentUser.username))
+                );
 
                 const filtered = onlineUsers.filter(u =>
                     u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query))
@@ -752,7 +783,7 @@
                     </div>`;
                 }).join('');
             } else {
-// ================= [ الجزء 12 (ب) - JS عرض طلبات الصداقة الواردة وترتيب الأصدقاء حسب النشاط ] =================
+// ================= [ الجزء 14 من 25 - JS عرض طلبات الصداقة الواردة وترتيب الأصدقاء حسب النشاط ] =================
                 if (!currentUser) return;
                 let html = '';
 
@@ -827,7 +858,7 @@
                 container.innerHTML = html;
             }
         }
-// ================= [ الجزء 13 من 19 - JS إرسال وقبول ورفض وإلغاء الصداقة ] =================
+// ================= [ الجزء 15 من 25 - JS إرسال وقبول ورفض وإلغاء الصداقة ] =================
         async function sendFriendRequest(targetUsername) {
             if (!currentUser) return;
             const { error } = await sb.from('chat_friends').insert([{
@@ -868,8 +899,7 @@
             showToast(`تم إلغاء الصداقة مع ${friendName} ❌`);
             await loadUsersList();
         }
-
-// ================= [ الجزء 14 من 19 - JS التحديث الفوري للرسائل والريأكت والألعاب ] =================
+// ================= [ الجزء 16 من 25 - JS التحديث الفوري وفتح وإغلاق غرفة المحادثة ] =================
         function startRealtimeMessages() {
             if (!currentUser) return;
             if (chatSubscription) sb.removeChannel(chatSubscription);
@@ -943,10 +973,65 @@
             checkUnreadMessages();
             if (document.getElementById('chats-view').style.display === 'block') loadConversationsList();
         }
-
-// ================= [ الجزء 15 (أ) - JS الرسائل والريأكت والتنقل ] =================
+// ================= [ الجزء 17 من 25 - JS الحظر والإبلاغ للأدمن والريأكت على الرسائل ] =================
         let openReactionMsgId = null;
         const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
+
+        function updateBlockButtonUI() {
+            const btn = document.getElementById('btn-block-user');
+            if (!btn || !currentUser || !activeChatPartner) return;
+            const blockedList = Array.isArray(currentUser.blocked_users) ? currentUser.blocked_users : [];
+            const isBlocked = blockedList.includes(activeChatPartner);
+            btn.innerText = isBlocked ? 'فك الحظر 🔓' : 'حظر 🚫';
+            btn.style.background = isBlocked ? '#ef4444' : '#27272a';
+            btn.style.color = isBlocked ? '#fff' : '#f87171';
+        }
+
+        async function toggleBlockUser() {
+            if (!currentUser || !activeChatPartner) return;
+            const blockedList = Array.isArray(currentUser.blocked_users) ? [...currentUser.blocked_users] : [];
+            const idx = blockedList.indexOf(activeChatPartner);
+
+            if (idx === -1) {
+                if (!confirm(`هل تريد حظر (${activeChatPartner})؟ لن يتمكن من مراسلتك.`)) return;
+                blockedList.push(activeChatPartner);
+                showToast(`تم حظر ${activeChatPartner} 🚫`);
+            } else {
+                blockedList.splice(idx, 1);
+                showToast(`تم فك الحظر عن ${activeChatPartner} 🔓`);
+            }
+
+            const { data } = await sb.from('chat_users').update({ blocked_users: blockedList }).eq('id', currentUser.id).select().single();
+            if (data) {
+                currentUser = data;
+                localStorage.setItem('chatAppUser', JSON.stringify(currentUser));
+                updateBlockButtonUI();
+            }
+        }
+
+        async function reportChatUser() {
+            if (!currentUser || !activeChatPartner) return;
+            const reason = prompt(`اكتب سبب الإبلاغ عن (${activeChatPartner}):\n(مثال: محتوى غير لائق / سب وقذف / إزعاج)`);
+            if (!reason || reason.trim().length < 2) return;
+
+            const { data: recentMsgs } = await sb.from('chat_messages')
+                .select('sender, content')
+                .or(`and(sender.eq.${currentUser.username},receiver.eq.${activeChatPartner}),and(sender.eq.${activeChatPartner},receiver.eq.${currentUser.username})`)
+                .order('created_at', { ascending: false })
+                .limit(5);
+
+            const evidence = (recentMsgs || []).reverse().map(m => `${m.sender}: ${m.content}`).join(' | ');
+
+            const { error } = await sb.from('chat_reports').insert([{
+                reporter: currentUser.username,
+                reported_user: activeChatPartner,
+                reason: reason.trim(),
+                last_messages: evidence || 'لا توجد رسائل'
+            }]);
+
+            if (error) { showToast("حدث خطأ أثناء إرسال البلاغ: " + error.message); return; }
+            showToast("تم إرسال البلاغ لإدارة التطبيق وسيتم مراجعته فوراً ⚠️✅");
+        }
 
         function toggleReactionPicker(msgId) {
             openReactionMsgId = (String(openReactionMsgId) === String(msgId)) ? null : msgId;
@@ -959,18 +1044,16 @@
             const { data: msgRow } = await sb.from('chat_messages').select('reactions').eq('id', msgId).single();
             const reactionsObj = (msgRow && typeof msgRow.reactions === 'object' && msgRow.reactions !== null) ? { ...msgRow.reactions } : {};
 
-            if (reactionsObj[currentUser.username] === emoji) {
-                delete reactionsObj[currentUser.username];
-            } else {
-                reactionsObj[currentUser.username] = emoji;
-            }
+            if (reactionsObj[currentUser.username] === emoji) delete reactionsObj[currentUser.username];
+            else reactionsObj[currentUser.username] = emoji;
 
             await sb.from('chat_messages').update({ reactions: reactionsObj }).eq('id', msgId);
             if (activeChatPartner) await loadChatMessages(activeChatPartner);
         }
-
+// ================= [ الجزء 18 من 25 - JS عرض وإرسال الرسائل مع فحص الفلتر والحظر والمحادثات ] =================
         async function loadChatMessages(partnerName) {
             if (!currentUser) return;
+            updateBlockButtonUI();
             await sb.from('chat_messages')
                 .update({ is_read: true })
                 .eq('sender', partnerName)
@@ -990,9 +1073,7 @@
 
             box.innerHTML = data.map(m => {
                 const isMe = m.sender === currentUser.username;
-                const ticks = isMe
-                    ? (m.is_read ? `<span class="tick-read">✓✓</span>` : `<span class="tick-sent">✓</span>`)
-                    : '';
+                const ticks = isMe ? (m.is_read ? `<span class="tick-read">✓✓</span>` : `<span class="tick-sent">✓</span>`) : '';
                 const isPickerOpen = String(openReactionMsgId) === String(m.id);
                 const pickerHTML = isPickerOpen ? `
                     <div class="reaction-picker">
@@ -1023,8 +1104,26 @@
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
             if (!text) return;
-            input.value = '';
 
+            if (containsProfanity(text)) {
+                showToast("🚫 ممنوع إرسال ألفاظ خارجة أو غير لائقة!");
+                return;
+            }
+
+            const myBlocked = Array.isArray(currentUser.blocked_users) ? currentUser.blocked_users : [];
+            if (myBlocked.includes(activeChatPartner)) {
+                showToast("لقد قمت بحظر هذا المستخدم، فك الحظر أولاً لإرسال رسالة 🚫");
+                return;
+            }
+
+            const partnerObj = allUsers.find(u => u.username === activeChatPartner);
+            const partnerBlocked = Array.isArray(partnerObj?.blocked_users) ? partnerObj.blocked_users : [];
+            if (partnerBlocked.includes(currentUser.username)) {
+                showToast("لا يمكنك إرسال رسائل لهذا المستخدم 🚫");
+                return;
+            }
+
+            input.value = '';
             const { error } = await sb.from('chat_messages').insert([{
                 sender: currentUser.username,
                 receiver: activeChatPartner,
@@ -1061,12 +1160,8 @@
             const partnersMap = new Map();
             data.forEach(m => {
                 const partner = m.sender === currentUser.username ? m.receiver : m.sender;
-                if (!partnersMap.has(partner)) {
-                    partnersMap.set(partner, { lastMsg: m, unread: 0 });
-                }
-                if (m.receiver === currentUser.username && !m.is_read) {
-                    partnersMap.get(partner).unread++;
-                }
+                if (!partnersMap.has(partner)) partnersMap.set(partner, { lastMsg: m, unread: 0 });
+                if (m.receiver === currentUser.username && !m.is_read) partnersMap.get(partner).unread++;
             });
 
             listEl.innerHTML = Array.from(partnersMap.entries()).map(([partner, info]) => {
@@ -1113,7 +1208,7 @@
             else if (pageName === 'المتجر') renderStore();
             else if (pageName === 'ملفي الشخصي') renderMyProfile();
         }
-// ================= [ الجزء 15 (ب - 1) - JS الألعاب الفردية ] =================
+// ================= [ الجزء 19 من 25 - JS الألعاب الفردية (XO، حجر ورقة مقص، تخمين الرقم) ] =================
         let activeOnlineGame = null;
         let soloXO = { board: Array(9).fill(''), over: false };
         let soloGuess = { target: 0, tries: 4, over: false };
@@ -1133,7 +1228,8 @@
             document.getElementById('games-invite-dot').style.display = 'none';
             await loadUsersList();
             const sel = document.getElementById('game-opponent-select');
-            const others = allUsers.filter(u => currentUser && u.username !== currentUser.username);
+            const myBlocked = Array.isArray(currentUser?.blocked_users) ? currentUser.blocked_users : [];
+            const others = allUsers.filter(u => currentUser && u.username !== currentUser.username && !myBlocked.includes(u.username));
             if (others.length === 0) {
                 sel.innerHTML = `<option value="">لا يوجد لاعبون آخرون حالياً</option>`;
             } else {
@@ -1261,7 +1357,7 @@
                 renderSoloGuess(`الرقم السري ${hint} من ${val} (متبقي ${soloGuess.tries} محاولات)`);
             }
         }
-// ================= [ الجزء 15 (ب - 2) - JS الألعاب الأونلاين المباشرة ] =================
+// ================= [ الجزء 20 من 25 - JS الألعاب الأونلاين المباشرة مع الأصدقاء ] =================
         async function inviteOnlineGame(gameType) {
             if (!currentUser) return;
             const opponent = document.getElementById('game-opponent-select').value;
@@ -1425,7 +1521,7 @@
 
             if (data) { activeOnlineGame = data; renderOnlineGameBoard(); }
         }
-// ================= [ الجزء 16 من 19 - JS المتجر والمكافآت ] =================
+// ================= [ الجزء 21 من 25 - JS المتجر والمكافأة الترحيبية واليومية ] =================
         function renderStore() {
             updateHeaderCoins();
             const isFirstTime = !currentUser.last_claim;
@@ -1523,7 +1619,7 @@
             renderStore();
             showToast("تم شراء وتفعيل الإطار بنجاح! ✨🎨");
         }
-// ================= [ الجزء 17 من 19 - JS الملف الشخصي وتعديل البيانات والصور ] =================
+// ================= [ الجزء 22 من 25 - JS عرض الملف الشخصي وإعدادات الخصوصية ] =================
         function renderMyProfile() {
             if (!currentUser) return;
             updateHeaderCoins();
@@ -1593,7 +1689,7 @@
             document.getElementById('priv-gender').value = priv.gender || 'everyone';
             document.getElementById('priv-bio').value = priv.bio || 'everyone';
         }
-// ================= [ الجزء 18 من 19 - JS حفظ التعديلات والصورة ولوحة الأدمن ] =================
+// ================= [ الجزء 23 من 25 - JS الأفاتار ورفع الصور الحقيقية ] =================
         function selectAvatar(av) {
             currentUser.avatar = av;
             currentUser.photo_url = '';
@@ -1643,8 +1739,8 @@
             renderMyProfile();
             showToast("تمت العودة للأفاتار العادي، اضغط حفظ التعديلات ✅");
         }
-
-        function renderAdminUsersList() {
+// ================= [ الجزء 24 من 25 - JS لوحة تحكم الأدمن والبلاغات وحذف الحسابات ] =================
+        async function renderAdminUsersList() {
             const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
             const listEl = document.getElementById('admin-users-list');
             const filtered = allUsers.filter(u => !ADMIN_USERS.includes(u.username) && u.username.toLowerCase().includes(q));
@@ -1652,21 +1748,57 @@
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `<p style="text-align:center; color:#71717a; font-size:12px; padding:10px;">لا توجد حسابات مطابقة</p>`;
+            } else {
+                listEl.innerHTML = filtered.map(u => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid #27272a;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:20px;">${u.avatar || '😎'}</span>
+                            <div>
+                                <div style="font-size:13px; font-weight:800; color:#fff;">${u.username}</div>
+                                <div style="font-size:11px; color:#a1a1aa;">${u.country || 'مصر'} • ${u.coins ?? 100} 🪙</div>
+                            </div>
+                        </div>
+                        <button class="friend-btn btn-reject" onclick="adminDeleteUser('${u.id}', '${u.username}')">حذف الحساب 🗑️</button>
+                    </div>
+                `).join('');
+            }
+
+            await loadAdminReports();
+        }
+
+        async function loadAdminReports() {
+            const repListEl = document.getElementById('admin-reports-list');
+            const repCountEl = document.getElementById('admin-reports-count');
+            if (!repListEl) return;
+
+            const { data: reports } = await sb.from('chat_reports').select('*').order('created_at', { ascending: false });
+            const list = reports || [];
+            if (repCountEl) repCountEl.innerText = list.length + ' بلاغ';
+
+            if (list.length === 0) {
+                repListEl.innerHTML = `<p style="text-align:center; color:#71717a; font-size:12px; padding:8px;">لا توجد بلاغات حالياً ✅</p>`;
                 return;
             }
 
-            listEl.innerHTML = filtered.map(u => `
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid #27272a;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-size:20px;">${u.avatar || '😎'}</span>
-                        <div>
-                            <div style="font-size:13px; font-weight:800; color:#fff;">${u.username}</div>
-                            <div style="font-size:11px; color:#a1a1aa;">${u.country || 'مصر'} • ${u.coins ?? 100} 🪙</div>
-                        </div>
+            repListEl.innerHTML = list.map(r => {
+                const targetObj = allUsers.find(u => u.username === r.reported_user);
+                return `
+                <div style="background:#0b0b0c; border:1px solid #3f3f46; border-radius:12px; padding:10px; margin-bottom:8px; text-align:right;">
+                    <div style="font-size:12px; font-weight:800; color:#f87171;">🚨 بلاغ ضد: ${r.reported_user} <span style="color:#a1a1aa; font-weight:400;">(من: ${r.reporter})</span></div>
+                    <div style="font-size:12px; color:#facc15; margin-top:3px;">السبب: ${r.reason}</div>
+                    <div style="font-size:11px; color:#a1a1aa; margin-top:4px; background:#161618; padding:6px; border-radius:8px;">آخر الرسائل: ${r.last_messages || '-'}</div>
+                    <div style="display:flex; gap:6px; margin-top:8px;">
+                        ${targetObj ? `<button class="friend-btn btn-reject" onclick="adminDeleteUser('${targetObj.id}', '${targetObj.username}')">حذف حساب المُبلَّغ عنه 🗑️</button>` : `<span style="font-size:11px; color:#71717a;">(الحساب محذوف بالفعل)</span>`}
+                        <button class="friend-btn btn-pending" style="cursor:pointer;" onclick="dismissAdminReport('${r.id}')">إغلاق البلاغ ✓</button>
                     </div>
-                    <button class="friend-btn btn-reject" onclick="adminDeleteUser('${u.id}', '${u.username}')">حذف الحساب 🗑️</button>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
+        }
+
+        async function dismissAdminReport(reportId) {
+            await sb.from('chat_reports').delete().eq('id', reportId);
+            showToast("تم إغلاق البلاغ وحذفه من القائمة ✓");
+            await loadAdminReports();
         }
 
         async function adminDeleteUser(userId, targetUsername) {
@@ -1675,14 +1807,23 @@
 
             await sb.from('chat_messages').delete().or(`sender.eq.${targetUsername},receiver.eq.${targetUsername}`);
             await sb.from('chat_friends').delete().or(`sender.eq.${targetUsername},receiver.eq.${targetUsername}`);
+            await sb.from('chat_reports').delete().eq('reported_user', targetUsername);
             const { error } = await sb.from('chat_users').delete().eq('id', userId);
 
             if (error) { showToast("فشل حذف الحساب: " + error.message); return; }
             showToast(`تم حذف حساب (${targetUsername}) نهائياً بواسطة الأدمن 🗑️✅`);
             await loadUsersList();
         }
-<!-- ================= [ الجزء 19 من 19 - JS حفظ التغييرات النهائية والتشغيل التلقائي ] ================= -->
+<!-- ================= [ الجزء 25 من 25 - JS حفظ التعديلات مع الفلتر والتشغيل التلقائي ] ================= -->
         async function saveProfileChanges() {
+            const newNameInput = document.getElementById('edit-name').value.trim();
+            const newBioInput = document.getElementById('edit-bio').value.trim();
+
+            if (containsProfanity(newNameInput) || containsProfanity(newBioInput)) {
+                showToast("🚫 يُمنع استخدام ألفاظ غير لائقة في الاسم أو النبذة!");
+                return;
+            }
+
             const tickets = { ...(currentUser.unlocked_tickets || {}) };
             const updates = {
                 avatar: currentUser.avatar,
@@ -1698,9 +1839,8 @@
             };
 
             if (tickets.name) {
-                const newName = document.getElementById('edit-name').value.trim();
-                if (newName.length >= 2 && newName !== currentUser.username) {
-                    updates.username = newName;
+                if (newNameInput.length >= 2 && newNameInput !== currentUser.username) {
+                    updates.username = newNameInput;
                     delete tickets.name;
                 }
             }
@@ -1713,8 +1853,7 @@
                 if (newGender !== currentUser.gender) { updates.gender = newGender; delete tickets.gender; }
             }
             if (tickets.bio) {
-                const newBio = document.getElementById('edit-bio').value.trim();
-                if (newBio !== currentUser.bio) { updates.bio = newBio; delete tickets.bio; }
+                if (newBioInput !== currentUser.bio) { updates.bio = newBioInput; delete tickets.bio; }
             }
 
             updates.unlocked_tickets = tickets;
