@@ -1274,7 +1274,7 @@
         function spinWheelNow() {
             const btn = document.getElementById('btn-spin-wheel');
             if (btn) btn.disabled = true;
-            const prizes =;
+            const prizes = new Array(10, 15, 20, 25, 30, 50, 75, 100);
             const won = prizes[Math.floor(Math.random() * prizes.length)];
             document.getElementById('wheel-emoji').style.transform = 'rotate(1080deg)';
             setTimeout(() => {
