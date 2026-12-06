@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>سمسمي 26 | Simsimi26 - تطبيق الدردشة الفورية</title>
     <meta name="google-site-verification" content="FEeCG_fh576FWKh0pq6GzmW428asdhQpop2buA4VTbc" />
-        <title>سمسمي 26 | Simsimi26 - تطبيق الدردشة الفورية</title>
     <meta name="description" content="تطبيق سمسمي 26 (Simsimi26) للدردشة الفورية والتعارف والرسائل المجانية مع المتصلين الآن.">
     <meta name="keywords" content="سمسمي 26, Simsimi26, شات سمسمي 26, دردشة فورية">
     <meta name="robots" content="index, follow">
@@ -422,7 +421,7 @@
             <div class="game-card"><div style="display:flex; align-items:center; gap:12px;"><div class="game-icon">🎯</div><div><div class="store-name">10. تخمين الرقم السري (1 - 20)</div><div class="store-desc">خمن الرقم في 4 محاولات واربح +20 🪙</div></div></div><button class="buy-btn" onclick="startSoloGuess()">العب الآن</button></div>
         </div>
 
-<!-- ================= [ الجزء 9 من 25 - HTML غرفة الشات (الحظر والإبلاغ) وشريط التنقل السفلي ] ================= -->
+<!-- ================= [ الجزء 9 من 25 - HTML غرفة الشات ونافذة دعوة اللعب وشريط التنقل ] ================= -->
         <div id="chat-room-screen">
             <div class="chat-header">
                 <div class="chat-header-right">
@@ -445,6 +444,18 @@
             </div>
         </div>
 
+        <div id="game-invite-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:200; align-items:center; justify-content:center; padding:20px;">
+            <div style="background:#161618; border:2px solid #facc15; border-radius:20px; padding:22px; width:100%; max-width:360px; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,0.9);">
+                <div style="font-size:42px; margin-bottom:8px;">⚔️🎮</div>
+                <h3 style="color:#facc15; font-size:18px; font-weight:900; margin-bottom:6px;">تحدي لعبة جديد!</h3>
+                <p id="invite-modal-text" style="color:#e4e4e7; font-size:14px; margin-bottom:16px;"></p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-yellow" style="margin-top:0; background:#22c55e; color:#0b0b0c;" onclick="acceptGameInviteModal()">قبول التحدي ✅</button>
+                    <button class="btn-outline" style="margin-top:0; border-color:#ef4444; color:#f87171;" onclick="rejectGameInviteModal()">رفض ❌</button>
+                </div>
+            </div>
+        </div>
+
         <div id="toast"></div>
 
         <nav class="bottom-nav">
@@ -461,6 +472,7 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
+
 <!-- ================= [ الجزء 10 من 25 - JS الثوابت والذكاء الاصطناعي لمنع الألفاظ والإباحية ] ================= -->
     <script>
         const ADMIN_USERS = ['المدير', 'Admin', 'admin', 'ADMIN'];
@@ -895,7 +907,63 @@
             showToast(`تم إلغاء الصداقة مع ${friendName} ❌`);
             await loadUsersList();
         }
-// ================= [ الجزء 16 من 25 - JS التحديث الفوري وفتح وإغلاق غرفة المحادثة ] =================
+// ================= [ الجزء 16 من 25 - JS الصوت والتحديث الفوري وإشعارات دعوة اللعب ] =================
+        let pendingGameInvite = null;
+
+        function playNotifSound(type = 'msg') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'game') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, ctx.currentTime);
+                    osc.frequency.setValueAtTime(780, ctx.currentTime + 0.14);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.18);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.18);
+                }
+            } catch (e) {}
+        }
+
+        function showGameInvitePopup(gameObj) {
+            pendingGameInvite = gameObj;
+            const gTitle = gameObj.game_type === 'xo' ? 'إكس أو (XO) ❌⭕' : 'حجر ورقة مقص ✊✋✌️';
+            document.getElementById('invite-modal-text').innerText = `اللاعب (${gameObj.player1}) يتحداك الآن في لعبة ${gTitle}!`;
+            document.getElementById('game-invite-modal').style.display = 'flex';
+            playNotifSound('game');
+        }
+
+        async function acceptGameInviteModal() {
+            document.getElementById('game-invite-modal').style.display = 'none';
+            if (!pendingGameInvite) return;
+            const g = pendingGameInvite;
+            pendingGameInvite = null;
+            selectNav(document.getElementById('nav-games'), 'الألعاب');
+            activeOnlineGame = g;
+            renderOnlineGameBoard();
+        }
+
+        async function rejectGameInviteModal() {
+            document.getElementById('game-invite-modal').style.display = 'none';
+            if (!pendingGameInvite) return;
+            const gameId = pendingGameInvite.id;
+            pendingGameInvite = null;
+            await sb.from('chat_games').update({ status: 'rejected' }).eq('id', gameId);
+            showToast("تم رفض دعوة اللعب ❌");
+        }
+
         function startRealtimeMessages() {
             if (!currentUser) return;
             if (chatSubscription) sb.removeChannel(chatSubscription);
@@ -906,6 +974,9 @@
                     if (!msg) return;
 
                     if (msg.sender === currentUser.username || msg.receiver === currentUser.username) {
+                        if (payload.eventType === 'INSERT' && msg.receiver === currentUser.username) {
+                            playNotifSound('msg');
+                        }
                         if (activeChatPartner && (msg.sender === activeChatPartner || msg.receiver === activeChatPartner)) {
                             await loadChatMessages(activeChatPartner);
                         } else {
@@ -922,15 +993,20 @@
                     const g = payload.new;
                     if (!g) return;
                     if (g.player1 === currentUser.username || g.player2 === currentUser.username) {
+                        if (payload.eventType === 'UPDATE' && g.status === 'rejected' && g.player1 === currentUser.username) {
+                            showToast(`رفض ${g.player2} دعوة اللعب ❌`);
+                            if (activeOnlineGame && String(activeOnlineGame.id) === String(g.id)) closeActiveGame();
+                            return;
+                        }
                         if (activeOnlineGame && String(activeOnlineGame.id) === String(g.id)) {
                             activeOnlineGame = g;
                             renderOnlineGameBoard();
                         }
-                        if (document.getElementById('games-view').style.display === 'block') {
-                            loadOnlineGameInvites();
-                        } else if (g.player2 === currentUser.username && g.status === 'active') {
+                        if (payload.eventType === 'INSERT' && g.player2 === currentUser.username && g.status === 'active') {
                             document.getElementById('games-invite-dot').style.display = 'block';
-                            showToast(`🎮 ${g.player1} يتحداك في لعبة! افتح قسم الألعاب`);
+                            showGameInvitePopup(g);
+                        } else if (document.getElementById('games-view').style.display === 'block') {
+                            loadOnlineGameInvites();
                         }
                     }
                 })
@@ -969,6 +1045,7 @@
             checkUnreadMessages();
             if (document.getElementById('chats-view').style.display === 'block') loadConversationsList();
         }
+
 // ================= [ الجزء 17 من 25 - JS الحظر والإبلاغ للأدمن والريأكت على الرسائل ] =================
         let openReactionMsgId = null;
         const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
