@@ -2258,7 +2258,7 @@
             const mediaCountEl = document.getElementById('admin-media-count');
             if (!mediaListEl || !ADMIN_USERS.includes(currentUser?.username)) return;
 
-            const { data: mediaRows, error } = await sb.rpc('admin_get_all_media', { admin_name: currentUser.username });
+           const { error } = await sb.rpc('admin_delete_media', { admin_name: currentUser.username, target_id: String(msgId) });
             const items = (!error && Array.isArray(mediaRows)) ? mediaRows : [];
             if (mediaCountEl) mediaCountEl.innerText = items.length + ' ملف';
 
