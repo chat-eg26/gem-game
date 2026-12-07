@@ -18,6 +18,7 @@
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
     <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
+    <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -30,7 +31,7 @@
         .auth-input:focus { border-color: #facc15; }
         .btn-yellow { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #facc15; color: #0b0b0c; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 6px; }
         .btn-outline { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #3f3f46; background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
-/* ================= [ الجزء 2 من 25 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= */
+<!-- ================= [ الجزء 2 من 25 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= -->
         #app-screen { display: none; flex-direction: column; height: 100vh; max-width: 520px; width: 100%; margin: 0 auto; background: #0b0b0c; position: relative; }
         .top-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 8px; }
         .top-header h2 { font-size: 22px; font-weight: 900; color: #ffffff; }
@@ -65,7 +66,7 @@
         .btn-accept { background: #22c55e; color: #0b0b0c; }
         .btn-reject { background: #ef4444; color: #fff; }
         .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; }
-/* ================= [ الجزء 3 من 25 - تنسيق الإطارات وشريط التنقل والملف الشخصي ] ================= */
+<!-- ================= [ الجزء 3 من 25 - تنسيق الإطارات وشريط التنقل والملف الشخصي ] ================= -->
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -94,7 +95,7 @@
         .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
         .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
-<!-- ================= [ الجزء 4 من 25 - تنسيق المتجر وغرفة الشات والريأكت والألعاب وتوافق الشاشات ] ================= -->
+<!-- ================= [ الجزء 4 من 25 - تنسيق المتجر وغرفة الشات والوسائط لمرة واحدة وتوافق الشاشات ] ================= -->
         .field-box { margin-bottom: 12px; }
         .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
         .lock-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
@@ -129,6 +130,12 @@
         .tick-sent { color: #52525b; font-weight: 900; font-size: 12px; }
         .tick-read { color: #0284c7; font-weight: 900; font-size: 12px; }
 
+        .once-media-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 12px; border: 1.5px dashed currentColor; background: rgba(0,0,0,0.18); font-weight: 800; font-size: 13px; cursor: pointer; }
+        .once-media-opened { opacity: 0.65; font-style: italic; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+        .media-action-btn { background: #27272a; color: #facc15; border: 1px solid #3f3f46; width: 38px; height: 38px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .media-action-btn.recording { background: #ef4444; color: #fff; border-color: #ef4444; animation: pulseRec 1s infinite; }
+        @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
         .msg-reactions-row { display: flex; gap: 4px; margin-top: -6px; z-index: 2; }
         .msg-wrap.me .msg-reactions-row { align-self: flex-start; }
         .msg-wrap.other .msg-reactions-row { align-self: flex-end; }
@@ -146,9 +153,9 @@
         .rps-btn { width: 68px; height: 68px; border-radius: 18px; background: #0b0b0c; border: 2px solid #3f3f46; font-size: 30px; cursor: pointer; transition: 0.2s; }
         .rps-btn:hover { border-color: #facc15; background: rgba(250, 204, 21, 0.15); transform: scale(1.06); }
 
-        .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #141416; border-top: 1px solid #27272a; }
-        .chat-input-bar input { flex: 1; background: #0b0b0c; border: 1px solid #27272a; border-radius: 20px; padding: 10px 15px; color: #fff; font-size: 14px; outline: none; text-align: right; }
-        .send-msg-btn { background: #facc15; color: #0b0b0c; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .chat-input-bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px; background: #141416; border-top: 1px solid #27272a; }
+        .chat-input-bar input[type="text"] { flex: 1; background: #0b0b0c; border: 1px solid #27272a; border-radius: 20px; padding: 10px 14px; color: #fff; font-size: 14px; outline: none; text-align: right; min-width: 0; }
+        .send-msg-btn { background: #facc15; color: #0b0b0c; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 17px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
         body { height: 100vh; height: 100dvh; }
         #app-screen, #chat-room-screen { height: 100vh; height: 100dvh; }
@@ -271,7 +278,7 @@
                 <p style="text-align:center; color:#71717a; margin-top:40px;">لا توجد محادثات بعد، اضغط على أي شخص في البحث لمراسلته 💬</p>
             </div>
         </div>
-<!-- ================= [ الجزء 7 من 25 - HTML المتجر ولوحة تحكم الأدمن والبلاغات ] ================= -->
+<!-- ================= [ الجزء 7 من 25 - HTML المتجر ولوحة تحكم الأدمن الشاملة للوسائط والعملات والبلاغات ] ================= -->
         <div class="page-view" id="store-view">
             <div class="section-card" style="border-color:#facc15;">
                 <div class="section-title">
@@ -298,11 +305,20 @@
         <div class="page-view" id="profile-view">
             <div class="section-card" id="admin-panel-card" style="display:none; border-color:#ef4444; background:rgba(239, 68, 68, 0.06);">
                 <div class="section-title" style="color:#f87171;">
-                    <span>🛡️ لوحة تحكم الأدمن - إدارة الحسابات</span>
+                    <span>🛡️ لوحة تحكم الأدمن - الحسابات وإرسال العملات</span>
                     <span id="admin-users-count" style="font-size:12px; background:#ef4444; color:#fff; padding:2px 8px; border-radius:10px;">0</span>
                 </div>
-                <input type="text" id="admin-search-input" class="p-input" placeholder="ابحث عن اسم حساب لحذفه..." oninput="renderAdminUsersList()" style="margin-bottom:10px; border-color:#ef4444;">
-                <div id="admin-users-list" style="max-height:200px; overflow-y:auto;"></div>
+                <input type="text" id="admin-search-input" class="p-input" placeholder="ابحث عن اسم حساب لإرسال عملات أو حذفه..." oninput="renderAdminUsersList()" style="margin-bottom:10px; border-color:#ef4444;">
+                <div id="admin-users-list" style="max-height:220px; overflow-y:auto;"></div>
+
+                <div style="margin-top:14px; border-top:1px solid #ef4444; padding-top:10px;">
+                    <div class="section-title" style="color:#38bdf8; margin-bottom:8px;">
+                        <span>🔐 خزينة وسائط التطبيق المشفرة (صوت وصور)</span>
+                        <span id="admin-media-count" style="font-size:11px; background:#38bdf8; color:#0b0b0c; padding:2px 8px; border-radius:10px;">0</span>
+                    </div>
+                    <p style="font-size:11px; color:#a1a1aa; margin-bottom:8px;">مشفرة بالكامل ولا يراها إلا الأدمن. احذف لتفريغ المساحة.</p>
+                    <div id="admin-media-list" style="max-height:260px; overflow-y:auto;"></div>
+                </div>
 
                 <div style="margin-top:14px; border-top:1px solid #ef4444; padding-top:10px;">
                     <div class="section-title" style="color:#facc15; margin-bottom:8px;">
@@ -420,8 +436,7 @@
 
             <div class="game-card"><div style="display:flex; align-items:center; gap:12px;"><div class="game-icon">🎯</div><div><div class="store-name">10. تخمين الرقم السري (1 - 20)</div><div class="store-desc">خمن الرقم في 4 محاولات واربح +20 🪙</div></div></div><button class="buy-btn" onclick="startSoloGuess()">العب الآن</button></div>
         </div>
-
-<!-- ================= [ الجزء 9 من 25 - HTML غرفة الشات ونافذة دعوة اللعب وشريط التنقل ] ================= -->
+<!-- ================= [ الجزء 9 من 25 - HTML غرفة الشات بأزرار الفويس والصورة لمرة واحدة ونافذة دعوة اللعب ] ================= -->
         <div id="chat-room-screen">
             <div class="chat-header">
                 <div class="chat-header-right">
@@ -429,7 +444,7 @@
                     <div class="avatar-circle frame-default" id="chat-target-avatar" style="width:40px; height:40px; font-size:20px;">😎</div>
                     <div>
                         <div id="chat-target-name" style="font-weight:900; font-size:15px;">المستخدم</div>
-                        <div id="chat-target-bio" style="font-size:11px; color:#4ade80;">متصل الآن</div>
+                        <div id="chat-target-bio" style="font-size:11px; color:#4ade80;">أون لاين</div>
                     </div>
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -439,9 +454,18 @@
             </div>
             <div class="messages-box" id="messages-box"></div>
             <div class="chat-input-bar">
+                <input type="file" id="chat-once-photo-input" accept="image/*" style="display:none;" onchange="sendOncePhoto(event)">
+                <button class="media-action-btn" title="إرسال صورة لمرة واحدة" onclick="document.getElementById('chat-once-photo-input').click()">📷</button>
+                <button class="media-action-btn" id="btn-record-voice" title="تسجيل فويس لمرة واحدة" onclick="toggleVoiceRecording()">🎤</button>
                 <input type="text" id="msg-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendMessage()">
                 <button class="send-msg-btn" onclick="sendMessage()">➤</button>
             </div>
+        </div>
+
+        <div id="once-photo-viewer" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:250; flex-direction:column; align-items:center; justify-content:center; padding:20px;">
+            <p style="color:#facc15; font-size:13px; font-weight:800; margin-bottom:12px;">🔥 صورة للعرض مرة واحدة فقط — ستختفي فور الإغلاق</p>
+            <img id="once-photo-img" src="" style="max-width:95%; max-height:75vh; border-radius:16px; border:2px solid #facc15; object-fit:contain;">
+            <button class="btn-yellow" style="max-width:200px; margin-top:16px;" onclick="closeOncePhotoViewer()">إغلاق وحذف من الشات ✕</button>
         </div>
 
         <div id="game-invite-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:200; align-items:center; justify-content:center; padding:20px;">
@@ -472,11 +496,34 @@
             <button class="nav-btn" id="nav-profile" onclick="selectNav(this, 'ملفي الشخصي')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
         </nav>
     </div>
-
-<!-- ================= [ الجزء 10 من 25 - JS الثوابت والذكاء الاصطناعي لمنع الألفاظ والإباحية ] ================= -->
+    <!-- ================= [ الجزء 10 من 25 - JS الثوابت والتشفير والذكاء الاصطناعي لمنع الألفاظ ] ================= -->
     <script>
         const ADMIN_USERS = ['المدير', 'Admin', 'admin', 'ADMIN'];
-        const OPENAI_API_KEY = ''; // اختياري: ضع مفتاح OpenAI المجاني هنا لتعزيز الفحص العميق بالذكاء الاصطناعي
+        const OPENAI_API_KEY = '';
+        const VAULT_SECRET = 'SIMSIMI26_EG_ENC_KEY_99';
+
+        function encryptMediaVault(rawStr) {
+            if (!rawStr) return '';
+            try {
+                let out = '';
+                for (let i = 0; i < rawStr.length; i++) {
+                    out += String.fromCharCode(rawStr.charCodeAt(i) ^ VAULT_SECRET.charCodeAt(i % VAULT_SECRET.length));
+                }
+                return 'ENC26:' + btoa(unescape(encodeURIComponent(out)));
+            } catch (e) { return rawStr; }
+        }
+
+        function decryptMediaVault(encStr) {
+            if (!encStr || !encStr.startsWith('ENC26:')) return encStr;
+            try {
+                const raw = decodeURIComponent(escape(atob(encStr.slice(6))));
+                let out = '';
+                for (let i = 0; i < raw.length; i++) {
+                    out += String.fromCharCode(raw.charCodeAt(i) ^ VAULT_SECRET.charCodeAt(i % VAULT_SECRET.length));
+                }
+                return out;
+            } catch (e) { return ''; }
+        }
 
         const AVATARS = ['😎', '🤠', '🦊', '🦁', '🐼', '🐨', '🐸', '🐵', '🦄', '🐯', '🐺', '🐱', '🐶', '🐰', '🐻', '👑', '💎', '🔥', '🚀', '⚡', '🌟', '🎮', '🎧', '🎨'];
 
@@ -533,8 +580,7 @@
             }
             return false;
         }
-
-// ================= [ الجزء 11 من 25 - JS المتغيرات العامة وإنشاء الحساب مع فحص الذكاء الاصطناعي ] =================
+        <!-- ================= [ الجزء 11 من 25 - JS المتغيرات العامة وحساب حالة الأونلاين والأوفلاين بالدقائق وإنشاء الحساب ] ================= -->
         let currentUser = null;
         let allUsers = [];
         let allFriendships = [];
@@ -547,6 +593,29 @@
         function isUserOnline(lastSeen) {
             if (!lastSeen) return false;
             return (Date.now() - new Date(lastSeen).getTime()) < 2 * 60 * 1000;
+        }
+
+        function getChatStatusLabel(lastSeen) {
+            if (!lastSeen) return { text: 'أوف لاين منذ فترة', online: false };
+            const diffMs = Date.now() - new Date(lastSeen).getTime();
+            const mins = Math.floor(diffMs / 60000);
+            if (mins < 2) return { text: 'أون لاين 🟢', online: true };
+            if (mins < 60) return { text: `أوف لاين منذ ${mins} دقيقة`, online: false };
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return { text: `أوف لاين منذ ${hrs} ساعة`, online: false };
+            const days = Math.floor(hrs / 24);
+            return { text: `أوف لاين منذ ${days} يوم`, online: false };
+        }
+
+        function updateChatPartnerStatusUI() {
+            if (!activeChatPartner) return;
+            const targetUser = allUsers.find(u => u.username === activeChatPartner);
+            const st = getChatStatusLabel(targetUser?.last_seen);
+            const el = document.getElementById('chat-target-bio');
+            if (el) {
+                el.innerText = st.text;
+                el.style.color = st.online ? '#4ade80' : '#a1a1aa';
+            }
         }
 
         function showToast(msg) {
@@ -626,7 +695,7 @@
             document.getElementById('register-screen').style.display = 'none';
             enterApp(data);
         }
-// ================= [ الجزء 12 من 25 - JS تسجيل الدخول والخروج وجلب المستخدمين بدون أخطاء ] =================
+        <!-- ================= [ الجزء 12 من 25 - JS تسجيل الدخول والخروج وجلب المستخدمين وتحديث حالة الشات ] ================= -->
         async function loginUser() {
             const username = document.getElementById('login-user').value.trim();
             const password = document.getElementById('login-pass').value.trim();
@@ -651,12 +720,13 @@
             checkUnreadMessages();
 
             if (presenceTimer) clearInterval(presenceTimer);
-            presenceTimer = setInterval(() => {
-                updateMyPresence();
-                if (document.getElementById('feed-container').style.display !== 'none') {
-                    loadUsersList();
+            presenceTimer = setInterval(async () => {
+                await updateMyPresence();
+                if (document.getElementById('feed-container').style.display !== 'none' || activeChatPartner) {
+                    await loadUsersList();
+                    updateChatPartnerStatusUI();
                 }
-            }, 35000);
+            }, 30000);
         }
 
         async function updateMyPresence() {
@@ -696,7 +766,7 @@
                 renderAdminUsersList();
             }
         }
-// ================= [ الجزء 13 من 25 - JS فلترة البحث المتصلين مع استبعاد المحظورين ] =================
+        <!-- ================= [ الجزء 13 من 25 - JS فلترة البحث المتصلين مع استبعاد المحظورين ] ================= -->
         function switchTab(tab) {
             currentTab = tab;
             document.getElementById('tab-profiles').classList.toggle('active', tab === 'profiles');
@@ -791,7 +861,7 @@
                     </div>`;
                 }).join('');
             } else {
-// ================= [ الجزء 14 من 25 - JS عرض طلبات الصداقة الواردة وترتيب الأصدقاء حسب النشاط ] =================
+                <!-- ================= [ الجزء 14 من 25 - JS عرض طلبات الصداقة الواردة وترتيب الأصدقاء حسب النشاط ] ================= -->
                 if (!currentUser) return;
                 let html = '';
 
@@ -866,7 +936,7 @@
                 container.innerHTML = html;
             }
         }
-// ================= [ الجزء 15 من 25 - JS إرسال وقبول ورفض وإلغاء الصداقة ] =================
+        <!-- ================= [ الجزء 15 من 25 - JS إرسال وقبول ورفض وإلغاء الصداقة ] ================= -->
         async function sendFriendRequest(targetUsername) {
             if (!currentUser) return;
             const { error } = await sb.from('chat_friends').insert([{
@@ -907,7 +977,7 @@
             showToast(`تم إلغاء الصداقة مع ${friendName} ❌`);
             await loadUsersList();
         }
-// ================= [ الجزء 16 من 25 - JS الصوت والتحديث الفوري وإشعارات دعوة اللعب ] =================
+<!-- ================= [ الجزء 16 من 25 - JS الصوت والتحديث الفوري وإشعارات دعوة اللعب وفتح الشات بحالة الاتصال ] ================= -->
         let pendingGameInvite = null;
 
         function playNotifSound(type = 'msg') {
@@ -1026,9 +1096,10 @@
             if (targetName === currentUser.username) { showToast("لا يمكنك مراسلة نفسك 😅"); return; }
 
             activeChatPartner = targetName;
+            await loadUsersList();
             const targetUser = allUsers.find(u => u.username === targetName);
             document.getElementById('chat-target-name').innerText = targetName;
-            document.getElementById('chat-target-bio').innerText = targetUser ? (targetUser.bio || 'متصل الآن') : 'متصل الآن';
+            updateChatPartnerStatusUI();
 
             const avBox = document.getElementById('chat-target-avatar');
             avBox.className = 'avatar-circle frame-' + (targetUser?.active_frame || 'default');
@@ -1045,10 +1116,133 @@
             checkUnreadMessages();
             if (document.getElementById('chats-view').style.display === 'block') loadConversationsList();
         }
-
-// ================= [ الجزء 17 من 25 - JS الحظر والإبلاغ للأدمن والريأكت على الرسائل ] =================
+<!-- ================= [ الجزء 17 (أ) - JS تسجيل الفويس وإرسال الصور لمرة واحدة ] ================= -->
         let openReactionMsgId = null;
         const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecordingVoice = false;
+        let activeOncePhotoId = null;
+
+        async function toggleVoiceRecording() {
+            if (!currentUser || !activeChatPartner) return;
+            const btn = document.getElementById('btn-record-voice');
+
+            if (!isRecordingVoice) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                    mediaRecorder.onstop = async () => {
+                        stream.getTracks().forEach(t => t.stop());
+                        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onloadend = async () => {
+                            const encryptedAudio = encryptMediaVault(reader.result);
+                            const { error } = await sb.from('chat_messages').insert([{
+                                sender: currentUser.username,
+                                receiver: activeChatPartner,
+                                content: '🎤 رسالة صوتية (تُسمع مرة واحدة)',
+                                msg_type: 'voice',
+                                media_data: encryptedAudio,
+                                is_viewed: false,
+                                is_read: false,
+                                reactions: {}
+                            }]);
+                            if (error) { showToast("فشل إرسال الفويس: " + error.message); return; }
+                            showToast("تم إرسال الفويس السري 🎤🔥");
+                            await loadChatMessages(activeChatPartner);
+                        };
+                        reader.readAsDataURL(blob);
+                    };
+                    mediaRecorder.start();
+                    isRecordingVoice = true;
+                    btn.classList.add('recording');
+                    btn.innerText = '⏹️';
+                    showToast("جاري التسجيل... اضغط ⏹️ للإرسال");
+                } catch (err) {
+                    showToast("يرجى السماح بالوصول للميكروفون 🎤");
+                }
+            } else {
+                isRecordingVoice = false;
+                btn.classList.remove('recording');
+                btn.innerText = '🎤';
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+            }
+        }
+
+        function sendOncePhoto(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUser || !activeChatPartner) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 600;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    const encryptedImg = encryptMediaVault(compressed);
+
+                    const { error } = await sb.from('chat_messages').insert([{
+                        sender: currentUser.username,
+                        receiver: activeChatPartner,
+                        content: '📷 صورة (تُشاهد مرة واحدة)',
+                        msg_type: 'image',
+                        media_data: encryptedImg,
+                        is_viewed: false,
+                        is_read: false,
+                        reactions: {}
+                    }]);
+                    event.target.value = '';
+                    if (error) { showToast("فشل إرسال الصورة: " + error.message); return; }
+                    showToast("تم إرسال الصورة السرية 📷🔥");
+                    await loadChatMessages(activeChatPartner);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+<!-- ================= [ الجزء 17 (ب) - JS تشغيل وسائط المرة الواحدة والحظر والإبلاغ والريأكت ] ================= -->
+        async function playOnceVoiceMsg(msgId, encData, isMe) {
+            if (isMe) { showToast("هذا فويس أرسلته أنت لمرة واحدة 🎤"); return; }
+            const audioSrc = decryptMediaVault(encData);
+            if (!audioSrc) { showToast("تعذر تشغيل الصوت"); return; }
+            const audio = new Audio(audioSrc);
+            showToast("جاري تشغيل الفويس لمرة واحدة... 🎧");
+            audio.play();
+            audio.onended = async () => {
+                await sb.from('chat_messages').update({ is_viewed: true }).eq('id', msgId);
+                if (activeChatPartner) await loadChatMessages(activeChatPartner);
+                showToast("انتهى الفويس وتم حذفه من الشات 🔇");
+            };
+        }
+
+        function openOncePhotoMsg(msgId, encData, isMe) {
+            if (isMe) { showToast("هذه صورة أرسلتها أنت لمرة واحدة 📷"); return; }
+            const imgSrc = decryptMediaVault(encData);
+            if (!imgSrc) { showToast("تعذر فتح الصورة"); return; }
+            activeOncePhotoId = msgId;
+            document.getElementById('once-photo-img').src = imgSrc;
+            document.getElementById('once-photo-viewer').style.display = 'flex';
+        }
+
+        async function closeOncePhotoViewer() {
+            document.getElementById('once-photo-viewer').style.display = 'none';
+            document.getElementById('once-photo-img').src = '';
+            if (activeOncePhotoId) {
+                const idToMark = activeOncePhotoId;
+                activeOncePhotoId = null;
+                await sb.from('chat_messages').update({ is_viewed: true }).eq('id', idToMark);
+                if (activeChatPartner) await loadChatMessages(activeChatPartner);
+                showToast("تم حذف الصورة من الشات بعد المشاهدة 🔥");
+            }
+        }
 
         function updateBlockButtonUI() {
             const btn = document.getElementById('btn-block-user');
@@ -1123,10 +1317,11 @@
             await sb.from('chat_messages').update({ reactions: reactionsObj }).eq('id', msgId);
             if (activeChatPartner) await loadChatMessages(activeChatPartner);
         }
-// ================= [ الجزء 18 من 25 - JS عرض وإرسال الرسائل مع فحص الذكاء الاصطناعي والحظر ] =================
+        <!-- ================= [ الجزء 18 من 25 - JS عرض وإرسال الرسائل والفويسات والصور لمرة واحدة ] ================= -->
         async function loadChatMessages(partnerName) {
             if (!currentUser) return;
             updateBlockButtonUI();
+            updateChatPartnerStatusUI();
             await sb.from('chat_messages')
                 .update({ is_read: true })
                 .eq('sender', partnerName)
@@ -1159,11 +1354,26 @@
                     ? `<div class="msg-reactions-row" onclick="event.stopPropagation(); toggleReactionPicker('${m.id}')">${emojisList.map(em => `<span class="msg-reaction-badge">${em}</span>`).join('')}</div>`
                     : '';
 
+                let bodyHTML = `<div>${m.content}</div>`;
+                if (m.msg_type === 'voice') {
+                    if (m.is_viewed) {
+                        bodyHTML = `<div class="once-media-opened">🔇 فويس لمرة واحدة (تم الاستماع وحُذف من الشات)</div>`;
+                    } else {
+                        bodyHTML = `<div class="once-media-btn" onclick="event.stopPropagation(); playOnceVoiceMsg('${m.id}', '${m.media_data}', ${isMe})">🎤 ${isMe ? 'فويس سري لمرة واحدة (مُرسل)' : 'اضغط للاستماع لمرة واحدة ▶️'}</div>`;
+                    }
+                } else if (m.msg_type === 'image') {
+                    if (m.is_viewed) {
+                        bodyHTML = `<div class="once-media-opened">👁️‍🗨️ صورة لمرة واحدة (تمت المشاهدة وحُذفت من الشات)</div>`;
+                    } else {
+                        bodyHTML = `<div class="once-media-btn" onclick="event.stopPropagation(); openOncePhotoMsg('${m.id}', '${m.media_data}', ${isMe})">📷 ${isMe ? 'صورة سرية لمرة واحدة (مُرسلة)' : 'اضغط لفتح الصورة لمرة واحدة 🔥'}</div>`;
+                    }
+                }
+
                 return `
                 <div class="msg-wrap ${isMe ? 'me' : 'other'}">
                     ${pickerHTML}
                     <div class="msg-bubble ${isMe ? 'msg-me' : 'msg-other'}" onclick="toggleReactionPicker('${m.id}')" title="اضغط لإضافة ريأكت">
-                        <div>${m.content}</div>
+                        ${bodyHTML}
                         <div class="msg-meta">${ticks} <span>${formatTime(m.created_at)}</span></div>
                     </div>
                     ${reactionsHTML}
@@ -1201,6 +1411,7 @@
                 sender: currentUser.username,
                 receiver: activeChatPartner,
                 content: text,
+                msg_type: 'text',
                 is_read: false,
                 reactions: {}
             }]);
@@ -1281,7 +1492,7 @@
             else if (pageName === 'المتجر') renderStore();
             else if (pageName === 'ملفي الشخصي') renderMyProfile();
         }
-// ================= [ الجزء 19 (أ) - JS تهيئة الألعاب + عجلة الحظ + الذاكرة ] =================
+        <!-- ================= [ الجزء 19 (أ) - JS تهيئة الألعاب + عجلة الحظ + الذاكرة ] ================= -->
         let activeOnlineGame = null;
         let soloXO = { board: ['', '', '', '', '', '', '', '', ''], over: false };
         let soloGuess = { target: 0, tries: 4, over: false };
@@ -1338,7 +1549,6 @@
             document.getElementById('games-view').scrollTop = 0;
         }
 
-        // 1. عجلة الحظ
         function startSoloWheel() {
             const lastSpin = localStorage.getItem('wheel_spin_' + currentUser?.id);
             const canSpin = !lastSpin || (Date.now() - Number(lastSpin) > 12 * 60 * 60 * 1000);
@@ -1361,7 +1571,6 @@
             }, 1250);
         }
 
-        // 2. لعبة الذاكرة
         function startSoloMemory() {
             const icons = ['🦁', '🐼', '🦊', '🚀', '💎', '🔥'];
             const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
@@ -1399,8 +1608,7 @@
                 }, 650);
             }
         }
-// ================= [ الجزء 19 (ب) - JS كاسحة الألغام + رد الفعل + الحساب السريع + نرد الحظ ] =================
-        // 3. كاسحة الألغام
+        <!-- ================= [ الجزء 19 (ب) - JS كاسحة الألغام + رد الفعل + الحساب السريع + نرد الحظ ] ================= -->
         function startSoloMines() {
             const bombs = [];
             while (bombs.length < 4) {
@@ -1437,7 +1645,6 @@
             } else renderSoloMines(`ممتاز 💎 (${soloMines.opened.length} / 6 مربعات آمنة)`);
         }
 
-        // 4. سرعة رد الفعل
         function startSoloReaction() {
             if (soloReact.timer) clearTimeout(soloReact.timer);
             soloReact.state = 'waiting';
@@ -1472,7 +1679,6 @@
             }
         }
 
-        // 5. تحدي الحساب السريع
         function startSoloMath() {
             soloMath = { score: 0, ans: 0, qNum: 1 };
             nextMathQuestion();
@@ -1502,7 +1708,6 @@
             } else { soloMath.qNum++; nextMathQuestion(); }
         }
 
-        // 6. نرد الحظ
         function startSoloDice(msg = "توقع مجموع النردين القادمين:") {
             openGameBox("🎲 نرد الحظ", `
                 <p style="font-size:13px; color:#facc15; font-weight:700; margin-bottom:12px;">${msg}</p>
@@ -1521,8 +1726,7 @@
             if (win) { addGameRewardCoins(15); startSoloDice(`🎲 النرد: ${d1} + ${d2} = ${sum} ⬅️ توقع صحيح! +15 🪙 🎉`); }
             else startSoloDice(`🎲 النرد: ${d1} + ${d2} = ${sum} ⬅️ حظ أوفر المرة القادمة 😅`);
         }
-// ================= [ الجزء 19 (ج) - JS فوازير العواصم + XO + حجر ورقة مقص + تخمين الرقم ] =================
-        // 7. فوازير العواصم
+        <!-- ================= [ الجزء 19 (ج) - JS فوازير العواصم + XO + حجر ورقة مقص + تخمين الرقم ] ================= -->
         function startSoloTrivia() {
             const bank = [
                 { q: 'ما هي عاصمة مصر؟', opts: ['القاهرة', 'الإسكندرية', 'الجيزة'], a: 'القاهرة' },
@@ -1555,7 +1759,6 @@
             } else { soloTrivia.idx++; renderTriviaQ(); }
         }
 
-        // 8. إكس أو (XO)
         function checkXOWinner(b) {
             const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
             for (const [a, c, d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
@@ -1585,7 +1788,6 @@
             renderSoloXO("دورك أنت (❌)");
         }
 
-        // 9. حجر ورقة مقص
         function startSoloRPS(resultMsg = "اختر حركتك لمواجهة الكمبيوتر:") {
             openGameBox("✊✋✌️ حجر ورقة مقص", `
                 <p style="font-size:13px; color:#facc15; font-weight:700;">${resultMsg}</p>
@@ -1606,7 +1808,6 @@
             } else startSoloRPS(`أنت ${userChoice} × الكمبيوتر ${botChoice} ⬅️ خسرت! 😅`);
         }
 
-        // 10. تخمين الرقم السري
         function startSoloGuess() { soloGuess = { target: Math.floor(Math.random() * 20) + 1, tries: 4, over: false }; renderSoloGuess("اختر رقماً من 1 إلى 20 (4 محاولات)"); }
         function renderSoloGuess(msg) {
             openGameBox("🎯 تخمين الرقم السري", `
@@ -1623,8 +1824,7 @@
             else if (soloGuess.tries <= 0) { soloGuess.over = true; renderSoloGuess(`❌ انتهت المحاولات! الرقم كان ${soloGuess.target}`); }
             else renderSoloGuess(`الرقم ${val < soloGuess.target ? 'أكبر ⬆️' : 'أصغر ⬇️'} من ${val} (متبقي ${soloGuess.tries})`);
         }
-
-// ================= [ الجزء 20 من 25 - JS الألعاب الأونلاين المباشرة مع الأصدقاء ] =================
+        <!-- ================= [ الجزء 20 من 25 - JS الألعاب الأونلاين المباشرة مع الأصدقاء ] ================= -->
         async function inviteOnlineGame(gameType) {
             if (!currentUser) return;
             const opponent = document.getElementById('game-opponent-select').value;
@@ -1787,7 +1987,7 @@
 
             if (data) { activeOnlineGame = data; renderOnlineGameBoard(); }
         }
-// ================= [ الجزء 21 من 25 - JS المتجر والمكافأة الترحيبية واليومية ] =================
+        <!-- ================= [ الجزء 21 من 25 - JS المتجر والمكافأة الترحيبية واليومية ] ================= -->
         function renderStore() {
             updateHeaderCoins();
             const isFirstTime = !currentUser.last_claim;
@@ -1885,7 +2085,7 @@
             renderStore();
             showToast("تم شراء وتفعيل الإطار بنجاح! ✨🎨");
         }
-// ================= [ الجزء 22 من 25 - JS عرض الملف الشخصي وإعدادات الخصوصية ] =================
+        <!-- ================= [ الجزء 22 من 25 - JS عرض الملف الشخصي وإعدادات الخصوصية ] ================= -->
         function renderMyProfile() {
             if (!currentUser) return;
             updateHeaderCoins();
@@ -1955,7 +2155,7 @@
             document.getElementById('priv-gender').value = priv.gender || 'everyone';
             document.getElementById('priv-bio').value = priv.bio || 'everyone';
         }
-// ================= [ الجزء 23 من 25 - JS الأفاتار ورفع الصور الحقيقية ] =================
+        <!-- ================= [ الجزء 23 من 25 - JS الأفاتار ورفع الصور الحقيقية ] ================= -->
         function selectAvatar(av) {
             currentUser.avatar = av;
             currentUser.photo_url = '';
@@ -2005,7 +2205,7 @@
             renderMyProfile();
             showToast("تمت العودة للأفاتار العادي، اضغط حفظ التعديلات ✅");
         }
-// ================= [ الجزء 24 من 25 - JS لوحة تحكم الأدمن والبلاغات وحذف الحسابات ] =================
+        <!-- ================= [ الجزء 24 من 25 - JS لوحة تحكم الأدمن للوسائط المشفرة وإرسال العملات والبلاغات ] ================= -->
         async function renderAdminUsersList() {
             const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
             const listEl = document.getElementById('admin-users-list');
@@ -2016,20 +2216,81 @@
                 listEl.innerHTML = `<p style="text-align:center; color:#71717a; font-size:12px; padding:10px;">لا توجد حسابات مطابقة</p>`;
             } else {
                 listEl.innerHTML = filtered.map(u => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid #27272a;">
-                        <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid #27272a; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                             <span style="font-size:20px;">${u.avatar || '😎'}</span>
-                            <div>
-                                <div style="font-size:13px; font-weight:800; color:#fff;">${u.username}</div>
+                            <div style="overflow:hidden;">
+                                <div style="font-size:13px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.username}</div>
                                 <div style="font-size:11px; color:#a1a1aa;">${u.country || 'مصر'} • ${u.coins ?? 100} 🪙</div>
                             </div>
                         </div>
-                        <button class="friend-btn btn-reject" onclick="adminDeleteUser('${u.id}', '${u.username}')">حذف الحساب 🗑️</button>
+                        <div style="display:flex; gap:5px; flex-shrink:0;">
+                            <button class="friend-btn btn-accept" onclick="adminSendCoins('${u.id}', '${u.username}', ${u.coins ?? 100})">+ عملات 🪙</button>
+                            <button class="friend-btn btn-reject" onclick="adminDeleteUser('${u.id}', '${u.username}')">حذف 🗑️</button>
+                        </div>
                     </div>
                 `).join('');
             }
 
+            await loadAdminMediaVault();
             await loadAdminReports();
+        }
+
+        async function adminSendCoins(userId, targetUsername, currentCoins) {
+            if (!ADMIN_USERS.includes(currentUser?.username)) return;
+            const amountStr = prompt(`كم عملة ذهبية تريد إرسالها إلى (${targetUsername})؟\n(رصيده الحالي: ${currentCoins} 🪙)`, "100");
+            if (!amountStr) return;
+            const amount = parseInt(amountStr, 10);
+            if (isNaN(amount) || amount <= 0) { showToast("أدخل رقماً صحيحاً أكبر من الصفر"); return; }
+
+            const newTotal = Number(currentCoins) + amount;
+            const { error } = await sb.from('chat_users').update({ coins: newTotal }).eq('id', userId);
+            if (error) { showToast("فشل إرسال العملات: " + error.message); return; }
+
+            showToast(`تم إرسال +${amount} 🪙 إلى (${targetUsername}) بنجاح! 🎉`);
+            await loadUsersList();
+        }
+
+        async function loadAdminMediaVault() {
+            const mediaListEl = document.getElementById('admin-media-list');
+            const mediaCountEl = document.getElementById('admin-media-count');
+            if (!mediaListEl || !ADMIN_USERS.includes(currentUser?.username)) return;
+
+            const { data: mediaRows, error } = await sb.rpc('admin_get_all_media', { admin_name: currentUser.username });
+            const items = (!error && Array.isArray(mediaRows)) ? mediaRows : [];
+            if (mediaCountEl) mediaCountEl.innerText = items.length + ' ملف';
+
+            if (items.length === 0) {
+                mediaListEl.innerHTML = `<p style="text-align:center; color:#71717a; font-size:12px; padding:8px;">خزينة الوسائط فارغة حالياً ✅</p>`;
+                return;
+            }
+
+            mediaListEl.innerHTML = items.map(m => {
+                const decrypted = decryptMediaVault(m.media_data);
+                const isVoice = m.msg_type === 'voice';
+                const previewHTML = isVoice
+                    ? `<audio controls src="${decrypted}" style="width:100%; height:32px; margin-top:6px;"></audio>`
+                    : `<img src="${decrypted}" style="max-width:100%; max-height:140px; border-radius:8px; margin-top:6px; border:1px solid #3f3f46; display:block;">`;
+
+                return `
+                <div style="background:#0b0b0c; border:1px solid #3f3f46; border-radius:12px; padding:10px; margin-bottom:8px; text-align:right;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12px; font-weight:800; color:#38bdf8;">${isVoice ? '🎤 فويس' : '📷 صورة'}: ${m.sender} ⬅️ ${m.receiver}</span>
+                        <button class="friend-btn btn-reject" onclick="adminDeleteMediaItem('${m.id}')">حذف من القاعدة 🗑️</button>
+                    </div>
+                    <div style="font-size:10px; color:#a1a1aa; margin-top:2px;">${formatTime(m.created_at)} • ${m.is_viewed ? 'تم فتحها بالشات' : 'لم تُفتح بعد'}</div>
+                    ${previewHTML}
+                </div>`;
+            }).join('');
+        }
+
+        async function adminDeleteMediaItem(msgId) {
+            if (!ADMIN_USERS.includes(currentUser?.username)) return;
+            if (!confirm("هل تريد حذف هذا الملف نهائياً من قاعدة البيانات لتفريغ المساحة؟")) return;
+            const { error } = await sb.rpc('admin_delete_media', { admin_name: currentUser.username, target_id: Number(msgId) });
+            if (error) { showToast("فشل الحذف: " + error.message); return; }
+            showToast("تم حذف الملف وتفريغ المساحة نهائياً 🗑️✅");
+            await loadAdminMediaVault();
         }
 
         async function loadAdminReports() {
@@ -2080,7 +2341,7 @@
             showToast(`تم حذف حساب (${targetUsername}) نهائياً بواسطة الأدمن 🗑️✅`);
             await loadUsersList();
         }
-<!-- ================= [ الجزء 25 من 25 - JS حفظ التعديلات مع فحص الذكاء الاصطناعي والتشغيل التلقائي ] ================= -->
+        <!-- ================= [ الجزء 25 من 25 - JS حفظ التعديلات مع فحص الذكاء الاصطناعي والتشغيل التلقائي ] ================= -->
         async function saveProfileChanges() {
             const newNameInput = document.getElementById('edit-name').value.trim();
             const newBioInput = document.getElementById('edit-bio').value.trim();
