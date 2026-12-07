@@ -803,7 +803,7 @@
 
             if (currentTab === 'profiles') {
                 const visibleUsers = allUsers
-                    .filter(u => !myBlocked.includes(u.username))
+                 .filter(u => !myBlocked.includes(u.username) && !ADMIN_USERS.includes(u.username))
                     .sort((a, b) => (isUserOnline(b.last_seen) === isUserOnline(a.last_seen)) ? 0 : (isUserOnline(b.last_seen) ? 1 : -1));
 
                 const filtered = visibleUsers.filter(u =>
