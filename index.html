@@ -2258,7 +2258,7 @@
             const mediaCountEl = document.getElementById('admin-media-count');
             if (!mediaListEl || !ADMIN_USERS.includes(currentUser?.username)) return;
 
-           const { error } = await sb.rpc('admin_delete_media', { admin_name: currentUser.username, target_id: String(msgId) });
+           const { data: mediaRows, error } = await sb.rpc('admin_get_all_media', { admin_name: currentUser.username });
             const items = (!error && Array.isArray(mediaRows)) ? mediaRows : [];
             if (mediaCountEl) mediaCountEl.innerText = items.length + ' ملف';
 
@@ -2289,7 +2289,7 @@
         async function adminDeleteMediaItem(msgId) {
             if (!ADMIN_USERS.includes(currentUser?.username)) return;
             if (!confirm("هل تريد حذف هذا الملف نهائياً من قاعدة البيانات لتفريغ المساحة؟")) return;
-            const { error } = await sb.rpc('admin_delete_media', { admin_name: currentUser.username, target_id: Number(msgId) });
+           const { error } = await sb.rpc('admin_delete_media', { admin_name: currentUser.username, target_id: String(msgId) });
             if (error) { showToast("فشل الحذف: " + error.message); return; }
             showToast("تم حذف الملف وتفريغ المساحة نهائياً 🗑️✅");
             await loadAdminMediaVault();
