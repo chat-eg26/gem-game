@@ -156,9 +156,6 @@
         .chat-input-bar input[type="text"] { flex: 1; background: #0b0b0c; border: 1px solid #27272a; border-radius: 20px; padding: 10px 14px; color: #fff; font-size: 14px; outline: none; text-align: right; min-width: 0; }
         .send-msg-btn { background: #facc15; color: #0b0b0c; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 17px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-        body { height: 100vh; height: 100dvh; }
-        #app-screen, #chat-room-screen { height: 100vh; height: 100dvh; }
-
         @media (max-width: 380px) {
             .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
             .top-header h2 { font-size: 19px; }
@@ -167,12 +164,12 @@
         }
 
         @media (min-width: 600px) {
-            body { background: radial-gradient(circle at top, #18181b 0%, #09090b 100%); align-items: center; justify-content: center; padding: 16px; }
-            #app-screen { max-width: 680px; height: calc(100dvh - 32px); border: 1px solid #27272a; border-radius: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); overflow: hidden; }
-            .bottom-nav { position: absolute; max-width: 100%; border-radius: 0 0 24px 24px; }
-            #chat-room-screen { max-width: 680px; height: calc(100dvh - 32px); top: 16px; bottom: 16px; border: 1px solid #27272a; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); }
+            body { background: radial-gradient(circle at top, #18181b 0%, #09090b 100%); align-items: center; justify-content: center; padding: 12px; }
+            #app-screen { max-width: 560px; height: 94vh; border: 1px solid #27272a; border-radius: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); overflow: hidden; }
+            .bottom-nav { position: absolute; bottom: 0; left: 0; transform: none; max-width: 100%; border-radius: 0 0 24px 24px; }
+            #chat-room-screen { max-width: 560px; height: 94vh; top: 3vh; bottom: 3vh; border: 1px solid #27272a; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); }
             .auth-box { max-width: 440px; padding: 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); }
-            #register-screen > div { max-width: 640px !important; background: #121214; border: 1px solid #27272a; border-radius: 24px; padding: 24px; margin-top: 10px; }
+            #register-screen > div { max-width: 560px !important; background: #121214; border: 1px solid #27272a; border-radius: 24px; padding: 24px; margin-top: 10px; }
             .avatar-grid { grid-template-columns: repeat(8, 1fr); }
             .msg-wrap { max-width: 65%; }
             .msg-bubble { font-size: 15px; }
@@ -180,6 +177,7 @@
         }
     </style>
 </head>
+
 <!-- ================= [ الجزء 5 من 25 - HTML شاشة الدخول والتسجيل ] ================= -->
 <body>
     <div id="auth-screen">
