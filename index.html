@@ -767,7 +767,7 @@
                 renderAdminUsersList();
             }
         }
-        <!-- ================= [ الجزء 13 من 25 - JS فلترة البحث المتصلين مع استبعاد المحظورين ] ================= -->
+ <!-- ================= [ الجزء 13 من 25 - JS فلترة البحث وعرض المستخدمين مع استبعاد المحظورين ] ================= -->
         function switchTab(tab) {
             currentTab = tab;
             document.getElementById('tab-profiles').classList.toggle('active', tab === 'profiles');
@@ -805,17 +805,16 @@
             const myBlocked = Array.isArray(currentUser?.blocked_users) ? currentUser.blocked_users : [];
 
             if (currentTab === 'profiles') {
-                const onlineUsers = allUsers.filter(u =>
-                    !myBlocked.includes(u.username) &&
-                    (isUserOnline(u.last_seen) || (currentUser && u.username === currentUser.username))
-                );
+                const visibleUsers = allUsers
+                    .filter(u => !myBlocked.includes(u.username))
+                    .sort((a, b) => (isUserOnline(b.last_seen) === isUserOnline(a.last_seen)) ? 0 : (isUserOnline(b.last_seen) ? 1 : -1));
 
-                const filtered = onlineUsers.filter(u =>
+                const filtered = visibleUsers.filter(u =>
                     u.username.toLowerCase().includes(query) || (u.bio && u.bio.toLowerCase().includes(query))
                 );
 
                 if (filtered.length === 0) {
-                    container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:40px;">لا يوجد متصلون الآن 😴</p>`;
+                    container.innerHTML = `<p style="text-align:center; color:#71717a; margin-top:40px;">لا توجد حسابات مطابقة 😴</p>`;
                     return;
                 }
 
@@ -825,6 +824,10 @@
                     const frameClass = 'frame-' + (u.active_frame || 'default');
                     const avatarInner = u.photo_url ? `<img src="${u.photo_url}">` : (u.avatar || '😎');
                     const isMe = currentUser && u.username === currentUser.username;
+                    const online = isUserOnline(u.last_seen) || isMe;
+                    const dotHTML = online
+                        ? `<span class="online-dot"></span>`
+                        : `<span class="online-dot" style="background:#52525b;"></span>`;
 
                     let friendActionHTML = '';
                     if (!isMe && currentUser) {
@@ -850,7 +853,7 @@
                     return `
                     <div class="user-row" onclick="openChatWith('${u.username}')">
                         <div class="user-right">
-                            <div class="avatar-circle ${frameClass}">${avatarInner}<span class="online-dot"></span></div>
+                            <div class="avatar-circle ${frameClass}">${avatarInner}${dotHTML}</div>
                             <div class="user-meta">
                                 <div class="user-name">${u.username} ${isMe ? '(أنت)' : ''}</div>
                                 <div class="user-bio">${showBio ? (u.bio || 'قراءة، اهتمام') : '🔒 النبذة مخفية'}</div>
@@ -862,6 +865,7 @@
                     </div>`;
                 }).join('');
             } else {
+
                 <!-- ================= [ الجزء 14 من 25 - JS عرض طلبات الصداقة الواردة وترتيب الأصدقاء حسب النشاط ] ================= -->
                 if (!currentUser) return;
                 let html = '';
