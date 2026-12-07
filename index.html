@@ -19,7 +19,7 @@
     </script>
     <!-- ================= [ الجزء 1 من 25 - بداية التنسيق وواجهة تسجيل الدخول ] ================= -->
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+             * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #0b0b0c; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
         #auth-screen { position: fixed; inset: 0; background: #0b0b0c; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -30,7 +30,7 @@
         .auth-input:focus { border-color: #facc15; }
         .btn-yellow { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #facc15; color: #0b0b0c; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 6px; }
         .btn-outline { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #3f3f46; background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
-<!-- ================= [ الجزء 2 من 25 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= -->
+        /* ================= [ الجزء 2 من 25 - تنسيق التبويبات والبحث وأزرار الصداقة ] ================= */
         #app-screen { display: none; flex-direction: column; height: 100vh; max-width: 520px; width: 100%; margin: 0 auto; background: #0b0b0c; position: relative; }
         .top-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 8px; }
         .top-header h2 { font-size: 22px; font-weight: 900; color: #ffffff; }
@@ -65,7 +65,7 @@
         .btn-accept { background: #22c55e; color: #0b0b0c; }
         .btn-reject { background: #ef4444; color: #fff; }
         .btn-friend { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; }
-<!-- ================= [ الجزء 3 من 25 - تنسيق الإطارات وشريط التنقل والملف الشخصي ] ================= -->
+        /* ================= [ الجزء 3 من 25 - تنسيق الإطارات وشريط التنقل والملف الشخصي ] ================= */
         .frame-default { border: 2px solid #3f3f46; }
         .frame-gold { border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
         .frame-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
@@ -94,7 +94,7 @@
         .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
         .av-opt { background: #0b0b0c; border: 1.5px solid #27272a; border-radius: 12px; padding: 6px; font-size: 22px; text-align: center; cursor: pointer; }
         .av-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); }
-<!-- ================= [ الجزء 4 من 25 - تنسيق المتجر وغرفة الشات والوسائط لمرة واحدة وتوافق الشاشات ] ================= -->
+        /* ================= [ الجزء 4 من 25 - تنسيق المتجر وغرفة الشات والوسائط لمرة واحدة وتوافق الشاشات ] ================= */
         .field-box { margin-bottom: 12px; }
         .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
         .lock-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
@@ -176,7 +176,7 @@
             .user-row:hover { background: rgba(255, 255, 255, 0.03); border-radius: 12px; padding-right: 8px; padding-left: 8px; }
         }
     </style>
-</head>
+
 
 <!-- ================= [ الجزء 5 من 25 - HTML شاشة الدخول والتسجيل ] ================= -->
 <body>
