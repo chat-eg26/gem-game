@@ -9,7 +9,6 @@
     body, html { width: 100%; height: 100%; overflow: hidden; background: #1a140e; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
     #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
-    /* الشريط العلوي */
     #hud-top {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
       display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
@@ -24,7 +23,6 @@
     .wanted-text { color: #ff4d4d; font-weight: bold; }
     .rank-text { color: #4dffb8; font-weight: bold; }
 
-    /* أزرار رفع الخريطة وضبطها */
     #top-controls {
       position: fixed; top: 58px; right: 10px; z-index: 10;
       display: flex; flex-direction: column; gap: 6px;
@@ -37,7 +35,6 @@
     .btn-ui:active { transform: scale(0.96); }
     .btn-dark { background: rgba(25, 20, 15, 0.92); color: #ffd700; border: 1px solid #d4af37; }
 
-    /* لوحة ضبط الخريطة */
     #scale-panel {
       position: fixed; top: 175px; right: 10px; z-index: 15;
       background: rgba(18, 14, 10, 0.95); border: 1px solid #d4af37; border-radius: 12px;
@@ -45,7 +42,6 @@
     }
     #scale-panel label { font-size: 11px; color: #ffd700; display: flex; justify-content: space-between; }
 
-    /* أزرار الحياة والمهام */
     #action-panel {
       position: fixed; bottom: 20px; left: 12px; z-index: 10;
       display: flex; flex-direction: column; gap: 6px; max-width: 195px;
@@ -56,7 +52,6 @@
     }
     .action-btn:active { background: #3a2e1e; }
 
-    /* أزرار التحكم الجانبية */
     #combat-controls {
       position: fixed; bottom: 20px; right: 15px; z-index: 10;
       display: flex; flex-direction: column; gap: 8px; align-items: center;
@@ -83,7 +78,6 @@
       max-width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.7);
     }
 
-    /* شاشة تحميل الخريطة */
     #loading-overlay {
       position: fixed; inset: 0; background: rgba(15, 11, 8, 0.92); z-index: 40;
       display: none; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
@@ -106,22 +100,17 @@
     .modal-card p { font-size: 13px; margin-bottom: 15px; line-height: 1.5; color: #ddd; }
     .modal-btns { display: flex; flex-direction: column; gap: 8px; }
   </style>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
 
 <div id="canvas-container"></div>
 
-<!-- شاشة التحميل عند رفع الخريطة -->
 <div id="loading-overlay">
   <div class="spinner"></div>
   <div style="color:#ffd700; font-weight:bold; font-size:15px;">جاري بناء المدينة المصرية وتفعيل التصادم...</div>
   <div style="color:#ccc; font-size:12px;">قد يستغرق الأمر بضع ثوانٍ حسب حجم الملف</div>
 </div>
 
-<!-- الشريط العلوي -->
 <div id="hud-top">
   <div class="stat-box">👑 <span id="ui-rank" class="rank-text">مواطن (Lv.1)</span></div>
   <div class="stat-box">🪙 <span id="ui-gold" class="gold-text">100</span></div>
@@ -129,7 +118,6 @@
   <div class="stat-box">🚨 <span id="ui-wanted" class="wanted-text">0%</span></div>
 </div>
 
-<!-- أدوات رفع الخريطة وضبطها -->
 <div id="top-controls">
   <label class="btn-ui" for="map-upload">📂 ارفع الخريطة (.glb)</label>
   <input type="file" id="map-upload" accept=".glb,.gltf" style="display:none" />
@@ -137,7 +125,6 @@
   <button class="btn-ui btn-dark" onclick="resetPlayerPos()">📍 إنزال اللاعب في المركز</button>
 </div>
 
-<!-- لوحة ضبط الحجم والارتفاع -->
 <div id="scale-panel">
   <label><span>حجم الخريطة:</span> <span id="scale-val">1.00</span></label>
   <input type="range" id="map-scale" min="0.05" max="15" step="0.05" value="1" oninput="updateMapTransform()" />
@@ -147,7 +134,6 @@
   <input type="range" id="player-speed" min="0.05" max="1.0" step="0.05" value="0.20" oninput="updateSpeed()" />
 </div>
 
-<!-- أزرار الحياة والمهام -->
 <div id="action-panel">
   <button class="action-btn" onclick="doWorkMission()">📦 مهمة تجارة (+150 ذهب / +10 Lv)</button>
   <button class="action-btn" onclick="buySword()">⚔️ شراء سيف خوبيش (300 ذهب)</button>
@@ -155,7 +141,6 @@
   <button class="action-btn" id="btn-throne" onclick="claimThrone()">👑 المطالبة بالعرش (Lv.100)</button>
 </div>
 
-<!-- أزرار التحكم الجانبية -->
 <div id="combat-controls">
   <button class="round-btn jump" onclick="jumpPlayer()">⬆️<br>قفز</button>
   <button class="round-btn vehicle" id="btn-vehicle" onclick="toggleVehicle()">🐎 ركوب<br>عربة</button>
@@ -165,7 +150,6 @@
 <div id="touch-hint">اسحب إصبعك في أي مكان للحركة والدوران • اضغط "ارفع الخريطة" لاختيار ملف المدينة</div>
 <div id="toast"></div>
 
-<!-- نافذة السجن -->
 <div class="modal-overlay" id="jail-modal">
   <div class="modal-card">
     <h2>⛓️ تم القبض عليك وسجنك!</h2>
@@ -177,7 +161,6 @@
   </div>
 </div>
 
-<!-- نافذة لوحة تحكم الملك -->
 <div class="modal-overlay" id="king-modal">
   <div class="modal-card">
     <h2>👑 لوحة حكم ملك مصر</h2>
@@ -193,187 +176,210 @@
 
 <script>
   const state = {
-    level: 1,
-    gold: 100,
-    hasSword: false,
-    wanted: 0,
-    inVehicle: false,
-    inJail: false,
-    jailTime: 0,
-    isKing: false,
-    baseSpeed: 0.20,
-    velocityY: 0,
-    isGrounded: false,
-    walkCycle: 0
+    level: 1, gold: 100, hasSword: false, wanted: 0,
+    inVehicle: false, inJail: false, jailTime: 0, isKing: false,
+    baseSpeed: 0.20, velocityY: 0, isGrounded: false, walkCycle: 0
   };
 
-  // --- إعداد المشهد والإضاءة ---
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xd9b382);
-  scene.fog = new THREE.FogExp2(0xd9b382, 0.0022);
+  let scene, camera, renderer, playerGroup, characterRig, leftLeg, rightLeg, leftArm, rightArmGroup, swordGroup, crownMesh, chariotGroup, w1, w2, guardGroup, raycaster, defaultGround, gridHelper;
+  let collidableMeshes = [];
+  let loadedMap = null;
 
-  const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2500);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  document.getElementById('canvas-container').appendChild(renderer.domElement);
+  // الروابط مع مسافات لحمايتها من القص، ويتم دمجها تلقائياً بدون مسافات
+  const rawCdnUrls = [
+    "https:// cloudflare.com /ajax/libs/three.js/r128/three.min.js",
+    "https:// cdn.jsdelivr.net /npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
+    "https:// cdn.jsdelivr.net /npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"
+  ];
 
-  const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x8b6b43, 1.25);
-  scene.add(hemiLight);
-  const dirLight = new THREE.DirectionalLight(0xfffaed, 1.3);
-  dirLight.position.set(80, 150, 80);
-  dirLight.castShadow = true;
-  scene.add(dirLight);
+  function loadScriptsSequentially(urls, callback) {
+    let idx = 0;
+    function next() {
+      if (idx >= urls.length) { callback(); return; }
+      const s = document.createElement('script');
+      s.src = urls[idx++].replace(/\s+/g, '');
+      s.onload = next;
+      document.head.appendChild(s);
+    }
+    next();
+  }
 
-  // أرضية افتراضية للوقوف عليها قبل رفع الخريطة
-  const defaultGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(500, 500),
-    new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
-  );
-  defaultGround.rotation.x = -Math.PI / 2;
-  defaultGround.receiveShadow = true;
-  scene.add(defaultGround);
+  loadScriptsSequentially(rawCdnUrls, initGame);
 
-  const gridHelper = new THREE.GridHelper(500, 100, 0x8a6636, 0xa8824e);
-  scene.add(gridHelper);
+  function initGame() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xd9b382);
+    scene.fog = new THREE.FogExp2(0xd9b382, 0.0022);
 
-  let collidableMeshes = [defaultGround];
+    camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2500);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-  // --- بناء شخصية المحارب المصري كاملة بالأطراف المتحركة ---
-  const playerGroup = new THREE.Group();
-  const characterRig = new THREE.Group(); // لحركة الجسم والأطراف
+    scene.add(new THREE.HemisphereLight(0xfff6e5, 0x8b6b43, 1.25));
+    const dirLight = new THREE.DirectionalLight(0xfffaed, 1.3);
+    dirLight.position.set(80, 150, 80);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xc68642 });
-  const tunicMat = new THREE.MeshStandardMaterial({ color: 0xf5f2eb }); // رداء أبيض مصري
-  const beltMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7 });
+    defaultGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(500, 500),
+      new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
+    );
+    defaultGround.rotation.x = -Math.PI / 2;
+    defaultGround.receiveShadow = true;
+    scene.add(defaultGround);
 
-  // الجذع
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.3), tunicMat);
-  torso.position.y = 1.15;
-  torso.castShadow = true;
-  characterRig.add(torso);
+    gridHelper = new THREE.GridHelper(500, 100, 0x8a6636, 0xa8824e);
+    scene.add(gridHelper);
+    collidableMeshes = [defaultGround];
 
-  // حزام ذهبي
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.12, 0.33), beltMat);
-  belt.position.y = 0.82;
-  characterRig.add(belt);
+    // بناء شخصية المحارب المصري
+    playerGroup = new THREE.Group();
+    characterRig = new THREE.Group();
 
-  // الرأس وغطاء الرأس المصري
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
-  head.position.y = 1.75;
-  head.castShadow = true;
-  characterRig.add(head);
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc68642 });
+    const tunicMat = new THREE.MeshStandardMaterial({ color: 0xf5f2eb });
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7 });
 
-  const nemes = new THREE.Mesh(
-    new THREE.ConeGeometry(0.32, 0.45, 8),
-    new THREE.MeshStandardMaterial({ color: 0x1e3f66 })
-  );
-  nemes.position.set(0, 1.82, 0.04);
-  nemes.rotation.x = -0.2;
-  characterRig.add(nemes);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.3), tunicMat);
+    torso.position.y = 1.15;
+    characterRig.add(torso);
 
-  // التاج الملكي (يظهر عند المستوى 100)
-  const crownMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.24, 0.25, 12),
-    new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.9, roughness: 0.1 })
-  );
-  crownMesh.position.y = 2.08;
-  crownMesh.visible = false;
-  characterRig.add(crownMesh);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.12, 0.33), beltMat);
+    belt.position.y = 0.82;
+    characterRig.add(belt);
 
-  // الأرجل
-  const legGeo = new THREE.BoxGeometry(0.18, 0.75, 0.2);
-  const leftLeg = new THREE.Mesh(legGeo, skinMat);
-  leftLeg.position.set(-0.16, 0.4, 0);
-  leftLeg.castShadow = true;
-  characterRig.add(leftLeg);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
+    head.position.y = 1.75;
+    characterRig.add(head);
 
-  const rightLeg = new THREE.Mesh(legGeo, skinMat);
-  rightLeg.position.set(0.16, 0.4, 0);
-  rightLeg.castShadow = true;
-  characterRig.add(rightLeg);
+    const nemes = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x1e3f66 }));
+    nemes.position.set(0, 1.82, 0.04);
+    nemes.rotation.x = -0.2;
+    characterRig.add(nemes);
 
-  // الأذرع
-  const armGeo = new THREE.BoxGeometry(0.15, 0.65, 0.16);
-  const leftArm = new THREE.Mesh(armGeo, skinMat);
-  leftArm.position.set(-0.38, 1.15, 0);
-  characterRig.add(leftArm);
+    crownMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.9 }));
+    crownMesh.position.y = 2.08;
+    crownMesh.visible = false;
+    characterRig.add(crownMesh);
 
-  const rightArmGroup = new THREE.Group();
-  rightArmGroup.position.set(0.38, 1.4, 0);
-  const rightArm = new THREE.Mesh(armGeo, skinMat);
-  rightArm.position.y = -0.25;
-  rightArmGroup.add(rightArm);
+    const legGeo = new THREE.BoxGeometry(0.18, 0.75, 0.2);
+    leftLeg = new THREE.Mesh(legGeo, skinMat); leftLeg.position.set(-0.16, 0.4, 0); characterRig.add(leftLeg);
+    rightLeg = new THREE.Mesh(legGeo, skinMat); rightLeg.position.set(0.16, 0.4, 0); characterRig.add(rightLeg);
 
-  // سيف الخوبيش الفرعوني في اليد اليمنى
-  const swordGroup = new THREE.Group();
-  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25), beltMat);
-  const blade = new THREE.Mesh(
-    new THREE.BoxGeometry(0.05, 0.95, 0.14),
-    new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.9, roughness: 0.2 })
-  );
-  blade.position.y = 0.55;
-  swordGroup.add(hilt, blade);
-  swordGroup.position.set(0, -0.5, -0.1);
-  swordGroup.rotation.x = -Math.PI / 2.2;
-  swordGroup.visible = false;
-  rightArmGroup.add(swordGroup);
-  characterRig.add(rightArmGroup);
+    const armGeo = new THREE.BoxGeometry(0.15, 0.65, 0.16);
+    leftArm = new THREE.Mesh(armGeo, skinMat); leftArm.position.set(-0.38, 1.15, 0); characterRig.add(leftArm);
 
-  playerGroup.add(characterRig);
+    rightArmGroup = new THREE.Group();
+    rightArmGroup.position.set(0.38, 1.4, 0);
+    const rightArm = new THREE.Mesh(armGeo, skinMat); rightArm.position.y = -0.25; rightArmGroup.add(rightArm);
 
-  // العربة الحربية بعجلات
-  const chariotGroup = new THREE.Group();
-  const chariotBody = new THREE.Mesh(
-    new THREE.BoxGeometry(1.4, 0.65, 2.0),
-    new THREE.MeshStandardMaterial({ color: 0x7a3b10 })
-  );
-  chariotBody.position.y = 0.55;
-  chariotGroup.add(chariotBody);
+    swordGroup = new THREE.Group();
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25), beltMat);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.14), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.9 }));
+    blade.position.y = 0.55;
+    swordGroup.add(hilt, blade);
+    swordGroup.position.set(0, -0.5, -0.1);
+    swordGroup.rotation.x = -Math.PI / 2.2;
+    swordGroup.visible = false;
+    rightArmGroup.add(swordGroup);
+    characterRig.add(rightArmGroup);
+    playerGroup.add(characterRig);
 
-  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 16);
-  wheelGeo.rotateZ(Math.PI / 2);
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x3d1e08 });
-  const w1 = new THREE.Mesh(wheelGeo, wheelMat); w1.position.set(-0.78, 0.42, 0.3);
-  const w2 = new THREE.Mesh(wheelGeo, wheelMat); w2.position.set(0.78, 0.42, 0.3);
-  chariotGroup.add(w1, w2);
-  chariotGroup.visible = false;
-  playerGroup.add(chariotGroup);
+    chariotGroup = new THREE.Group();
+    const chariotBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 2.0), new THREE.MeshStandardMaterial({ color: 0x7a3b10 }));
+    chariotBody.position.y = 0.55;
+    chariotGroup.add(chariotBody);
 
-  playerGroup.position.set(0, 2, 0);
-  scene.add(playerGroup);
+    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 16);
+    wheelGeo.rotateZ(Math.PI / 2);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x3d1e08 });
+    w1 = new THREE.Mesh(wheelGeo, wheelMat); w1.position.set(-0.78, 0.42, 0.3);
+    w2 = new THREE.Mesh(wheelGeo, wheelMat); w2.position.set(0.78, 0.42, 0.3);
+    chariotGroup.add(w1, w2);
+    chariotGroup.visible = false;
+    playerGroup.add(chariotGroup);
 
-  // --- حارس المدينة ---
-  const guardGroup = new THREE.Group();
-  const guardBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.35, 0.4, 1.5, 12),
-    new THREE.MeshStandardMaterial({ color: 0x990000 })
-  );
-  guardBody.position.y = 0.85;
-  guardGroup.add(guardBody);
-  guardGroup.position.set(18, 0, 18);
-  scene.add(guardGroup);
+    playerGroup.position.set(0, 2, 0);
+    scene.add(playerGroup);
 
-  // --- نظام التصادم ومنع دخول البيوت (360 درجة) ---
-  const raycaster = new THREE.Raycaster();
+    guardGroup = new THREE.Group();
+    const guardBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.5, 12), new THREE.MeshStandardMaterial({ color: 0x990000 }));
+    guardBody.position.y = 0.85;
+    guardGroup.add(guardBody);
+    guardGroup.position.set(18, 0, 18);
+    scene.add(guardGroup);
+
+    raycaster = new THREE.Raycaster();
+
+    const loader = new THREE.GLTFLoader();
+    const dracoLoader = new THREE.DRACOLoader();
+    const dracoUrl = "https:// gstatic.com /draco/versioned/decoders/1.4.1/".replace(/\s+/g, '');
+    dracoLoader.setDecoderPath(dracoUrl);
+    loader.setDRACOLoader(dracoLoader);
+
+    document.getElementById('map-upload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const loadingScreen = document.getElementById('loading-overlay');
+      loadingScreen.style.display = 'flex';
+      const url = URL.createObjectURL(file);
+
+      loader.load(url, function(gltf) {
+        if (loadedMap) scene.remove(loadedMap);
+        loadedMap = gltf.scene;
+
+        const box = new THREE.Box3().setFromObject(loadedMap);
+        const center = box.getCenter(new THREE.Vector3());
+        loadedMap.position.x -= center.x;
+        loadedMap.position.z -= center.z;
+        loadedMap.position.y -= box.min.y;
+
+        scene.add(loadedMap);
+        defaultGround.visible = false;
+        gridHelper.visible = false;
+
+        collidableMeshes = [];
+        loadedMap.traverse(child => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            collidableMeshes.push(child);
+          }
+        });
+
+        loadingScreen.style.display = 'none';
+        resetPlayerPos();
+        showToast('✅ تم تحميل المدينة! استخدم "ضبط الحجم" لملاءمة المباني مع اللاعب');
+      }, undefined, function(err) {
+        console.error(err);
+        loadingScreen.style.display = 'none';
+        showToast('❌ حدث خطأ في تحميل الملف. تأكد أنه بصيغة .glb');
+      });
+    });
+
+    setupControls();
+    updateHUD();
+    animate();
+  }
 
   function canMoveTo(nextPos) {
     const heights = [0.5, 1.25];
     const moveDir = new THREE.Vector3().subVectors(nextPos, playerGroup.position);
     moveDir.y = 0;
-    const dist = moveDir.length();
-    if (dist === 0) return true;
+    if (moveDir.length() === 0) return true;
     moveDir.normalize();
-
     const collisionRadius = state.inVehicle ? 1.25 : 0.65;
 
     for (let h of heights) {
       const origin = new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + h, playerGroup.position.z);
       raycaster.set(origin, moveDir);
       raycaster.far = collisionRadius;
-      const hits = raycaster.intersectObjects(collidableMeshes, true);
-      if (hits.length > 0) return false;
+      if (raycaster.intersectObjects(collidableMeshes, true).length > 0) return false;
     }
     return true;
   }
@@ -396,58 +402,8 @@
     state.isGrounded = false;
     state.velocityY -= 0.025;
     playerGroup.position.y += state.velocityY;
-
     if (playerGroup.position.y < -60) resetPlayerPos();
   }
-
-  // --- رفع الخريطة (.glb / .gltf) ---
-  let loadedMap = null;
-  const loader = new THREE.GLTFLoader();
-  const dracoLoader = new THREE.DRACOLoader();
-  dracoLoader.setDecoderPath('https://gstatic.com');
-  loader.setDRACOLoader(dracoLoader);
-
-  document.getElementById('map-upload').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const loadingScreen = document.getElementById('loading-overlay');
-    loadingScreen.style.display = 'flex';
-    const url = URL.createObjectURL(file);
-
-    loader.load(url, function(gltf) {
-      if (loadedMap) scene.remove(loadedMap);
-      loadedMap = gltf.scene;
-
-      // توسيط الخريطة تلقائياً
-      const box = new THREE.Box3().setFromObject(loadedMap);
-      const center = box.getCenter(new THREE.Vector3());
-      loadedMap.position.x -= center.x;
-      loadedMap.position.z -= center.z;
-      loadedMap.position.y -= box.min.y;
-
-      scene.add(loadedMap);
-      defaultGround.visible = false;
-      gridHelper.visible = false;
-
-      collidableMeshes = [];
-      loadedMap.traverse(child => {
-        if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
-          collidableMeshes.push(child);
-        }
-      });
-
-      loadingScreen.style.display = 'none';
-      resetPlayerPos();
-      showToast('✅ تم تحميل المدينة! استخدم "ضبط الحجم" لملاءمة المباني مع اللاعب');
-    }, undefined, function(err) {
-      console.error(err);
-      loadingScreen.style.display = 'none';
-      showToast('❌ حدث خطأ في تحميل الملف. تأكد أنه بصيغة .glb');
-    });
-  });
 
   function toggleScalePanel() {
     const p = document.getElementById('scale-panel');
@@ -459,10 +415,7 @@
     const y = parseFloat(document.getElementById('map-y').value);
     document.getElementById('scale-val').innerText = s.toFixed(2);
     document.getElementById('y-val').innerText = y;
-    if (loadedMap) {
-      loadedMap.scale.set(s, s, s);
-      loadedMap.position.y = y;
-    }
+    if (loadedMap) { loadedMap.scale.set(s, s, s); loadedMap.position.y = y; }
   }
 
   function updateSpeed() {
@@ -472,62 +425,49 @@
   }
 
   function resetPlayerPos() {
+    if (!playerGroup) return;
     playerGroup.position.set(0, 12, 0);
     state.velocityY = 0;
     showToast('📍 تم إنزال اللاعب في مركز المدينة');
   }
 
   function jumpPlayer() {
-    if (state.isGrounded && !state.inJail) {
-      state.velocityY = 0.42;
-      state.isGrounded = false;
-    }
+    if (state.isGrounded && !state.inJail) { state.velocityY = 0.42; state.isGrounded = false; }
   }
 
-  // --- التحكم باللمس والكيبورد ---
-  let isDragging = false;
-  let startX = 0, startY = 0;
-  let moveForward = 0, moveTurn = 0;
+  let isDragging = false, startX = 0, startY = 0, moveForward = 0, moveTurn = 0;
   const keys = {};
 
-  window.addEventListener('keydown', e => {
-    keys[e.key.toLowerCase()] = true;
-    if (e.code === 'Space') jumpPlayer();
-  });
-  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  function setupControls() {
+    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.code === 'Space') jumpPlayer(); });
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-  const canvasEl = renderer.domElement;
-  canvasEl.addEventListener('touchstart', e => {
-    if (e.touches.length > 0) {
-      isDragging = true;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }
-  }, { passive: true });
+    const canvasEl = renderer.domElement;
+    canvasEl.addEventListener('touchstart', e => {
+      if (e.touches.length > 0) { isDragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
+    }, { passive: true });
+    canvasEl.addEventListener('touchmove', e => {
+      if (!isDragging || e.touches.length === 0) return;
+      moveTurn = -(e.touches[0].clientX - startX) * 0.007;
+      moveForward = Math.max(-1, Math.min(1, -(e.touches[0].clientY - startY) / 45));
+    }, { passive: true });
+    canvasEl.addEventListener('touchend', () => { isDragging = false; moveForward = 0; moveTurn = 0; });
 
-  canvasEl.addEventListener('touchmove', e => {
-    if (!isDragging || e.touches.length === 0) return;
-    const dx = e.touches[0].clientX - startX;
-    const dy = e.touches[0].clientY - startY;
-    moveTurn = -dx * 0.007;
-    moveForward = Math.max(-1, Math.min(1, -dy / 45));
-  }, { passive: true });
+    canvasEl.addEventListener('mousedown', e => { isDragging = true; startX = e.clientX; startY = e.clientY; });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      moveTurn = -(e.clientX - startX) * 0.007;
+      moveForward = Math.max(-1, Math.min(1, -(e.clientY - startY) / 45));
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; moveForward = 0; moveTurn = 0; });
 
-  canvasEl.addEventListener('touchend', () => {
-    isDragging = false;
-    moveForward = 0;
-    moveTurn = 0;
-  });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
 
-  canvasEl.addEventListener('mousedown', e => { isDragging = true; startX = e.clientX; startY = e.clientY; });
-  window.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    moveTurn = -(e.clientX - startX) * 0.007;
-    moveForward = Math.max(-1, Math.min(1, -(e.clientY - startY) / 45));
-  });
-  window.addEventListener('mouseup', () => { isDragging = false; moveForward = 0; moveTurn = 0; });
-
-  // --- أنظمة اللعب ---
   function updateHUD() {
     let title = 'مواطن';
     if (state.isKing) title = '👑 ملك مصر';
@@ -548,8 +488,7 @@
 
   function doWorkMission() {
     if (state.inJail) return;
-    state.gold += 150;
-    state.level = Math.min(100, state.level + 10);
+    state.gold += 150; state.level = Math.min(100, state.level + 10);
     showToast('✅ أتممت مهمة تجارية! +150 ذهب وارتفع مستواك');
     updateHUD();
   }
@@ -558,9 +497,7 @@
     if (state.inJail) return;
     if (state.hasSword) { showToast('⚔️ تمتلك سيف الخوبيش بالفعل!'); return; }
     if (state.gold < 300) { showToast('❌ تحتاج إلى 300 ذهب لشراء السيف'); return; }
-    state.gold -= 300;
-    state.hasSword = true;
-    swordGroup.visible = true;
+    state.gold -= 300; state.hasSword = true; swordGroup.visible = true;
     showToast('⚔️ اشتريت سيف الخوبيش الفرعوني!');
     updateHUD();
   }
@@ -587,17 +524,14 @@
 
   function attemptSteal() {
     if (state.inJail) return;
-    state.gold += 500;
-    state.wanted = Math.min(100, state.wanted + 50);
+    state.gold += 500; state.wanted = Math.min(100, state.wanted + 50);
     guardGroup.position.set(playerGroup.position.x + 12, playerGroup.position.y, playerGroup.position.z + 12);
     showToast('🥷 سرقت 500 ذهب! الحارس يطاردك الآن!');
     updateHUD();
   }
 
   function sendToJail() {
-    state.inJail = true;
-    state.wanted = 0;
-    state.jailTime = 30;
+    state.inJail = true; state.wanted = 0; state.jailTime = 30;
     if (state.inVehicle) toggleVehicle();
     document.getElementById('jail-modal').style.display = 'flex';
     document.getElementById('jail-timer').innerText = state.jailTime;
@@ -606,51 +540,30 @@
 
   function payBail() {
     if (state.gold < 400) { showToast('❌ لا تملك 400 ذهب للكفالة!'); return; }
-    state.gold -= 400;
-    releaseFromJail();
-    showToast('🪙 دفعت الكفالة وخرجت من السجن');
+    state.gold -= 400; releaseFromJail(); showToast('🪙 دفعت الكفالة وخرجت من السجن');
   }
 
   function watchAdEscape() {
     showToast('🎬 جاري عرض إعلان المكافأة...');
-    setTimeout(() => {
-      releaseFromJail();
-      showToast('👑 حصلت على عفو ملكي وخرجت من السجن!');
-    }, 1500);
+    setTimeout(() => { releaseFromJail(); showToast('👑 حصلت على عفو ملكي وخرجت من السجن!'); }, 1500);
   }
 
-  function releaseFromJail() {
-    state.inJail = false;
-    document.getElementById('jail-modal').style.display = 'none';
-    updateHUD();
-  }
+  function releaseFromJail() { state.inJail = false; document.getElementById('jail-modal').style.display = 'none'; updateHUD(); }
 
   function claimThrone() {
     if (state.inJail) return;
-    if (state.level < 100) {
-      showToast(`👑 تحتاج للوصول إلى المستوى 100 (مستواك: ${state.level})`);
-      return;
-    }
-    state.isKing = true;
-    crownMesh.visible = true;
-    updateHUD();
+    if (state.level < 100) { showToast(`👑 تحتاج للوصول إلى المستوى 100 (مستواك: ${state.level})`); return; }
+    state.isKing = true; crownMesh.visible = true; updateHUD();
     document.getElementById('king-modal').style.display = 'flex';
   }
 
-  function kingDecision(decision) {
-    showToast(`📜 قرار ملكي: ${decision}`);
-    closeKingModal();
-  }
-
-  function closeKingModal() {
-    document.getElementById('king-modal').style.display = 'none';
-  }
+  function kingDecision(decision) { showToast(`📜 قرار ملكي: ${decision}`); closeKingModal(); }
+  function closeKingModal() { document.getElementById('king-modal').style.display = 'none'; }
 
   let toastTimeout;
   function showToast(msg) {
     const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.style.display = 'block';
+    t.innerText = msg; t.style.display = 'block';
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => { t.style.display = 'none'; }, 3200);
   }
@@ -663,10 +576,8 @@
     }
   }, 1000);
 
-  // --- حلقة التحديث والرسم ---
   function animate() {
     requestAnimationFrame(animate);
-
     if (!state.inJail) {
       let kbForward = 0, kbTurn = 0;
       if (keys['w'] || keys['arrowup']) kbForward = 1;
@@ -684,47 +595,30 @@
         const nextPos = playerGroup.position.clone();
         nextPos.x -= Math.sin(playerGroup.rotation.y) * finalForward * currentSpeed;
         nextPos.z -= Math.cos(playerGroup.rotation.y) * finalForward * currentSpeed;
+        if (canMoveTo(nextPos)) { playerGroup.position.x = nextPos.x; playerGroup.position.z = nextPos.z; }
 
-        if (canMoveTo(nextPos)) {
-          playerGroup.position.x = nextPos.x;
-          playerGroup.position.z = nextPos.z;
-        }
-
-        // تحريك الأرجل والأذرع أثناء المشي
         if (!state.inVehicle) {
           state.walkCycle += 0.18;
           leftLeg.rotation.x = Math.sin(state.walkCycle) * 0.6;
           rightLeg.rotation.x = -Math.sin(state.walkCycle) * 0.6;
           leftArm.rotation.x = -Math.sin(state.walkCycle) * 0.4;
-        } else {
-          w1.rotation.x += 0.2;
-          w2.rotation.x += 0.2;
-        }
-      } else {
-        leftLeg.rotation.x = 0;
-        rightLeg.rotation.x = 0;
-        leftArm.rotation.x = 0;
-      }
+        } else { w1.rotation.x += 0.2; w2.rotation.x += 0.2; }
+      } else { leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0; }
 
       updateGroundHeight();
 
-      // مطاردة الحارس
       if (state.wanted > 0) {
         const dir = new THREE.Vector3().subVectors(playerGroup.position, guardGroup.position);
         dir.y = 0;
-        const dist = dir.length();
-        if (dist > 1.3) {
+        if (dir.length() > 1.3) {
           dir.normalize();
           guardGroup.position.addScaledVector(dir, state.baseSpeed * 0.85);
           guardGroup.position.y = playerGroup.position.y;
           guardGroup.lookAt(playerGroup.position.x, guardGroup.position.y, playerGroup.position.z);
-        } else {
-          sendToJail();
-        }
+        } else { sendToJail(); }
       }
     }
 
-    // كاميرا منظور اللاعب (Third-Person)
     const camOffset = new THREE.Vector3(0, state.inVehicle ? 3.2 : 2.3, state.inVehicle ? 6.0 : 4.2);
     camOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
     const targetCamPos = playerGroup.position.clone().add(camOffset);
@@ -735,22 +629,11 @@
     const camHits = raycaster.intersectObjects(collidableMeshes, true);
     if (camHits.length > 0 && camHits[0].distance > 1.0) {
       camera.position.lerp(camHits[0].point.clone().addScaledVector(camDir, -0.35), 0.25);
-    } else {
-      camera.position.lerp(targetCamPos, 0.16);
-    }
+    } else { camera.position.lerp(targetCamPos, 0.16); }
 
     camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.35, playerGroup.position.z);
     renderer.render(scene, camera);
   }
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  updateHUD();
-  animate();
 </script>
 </body>
 </html>
