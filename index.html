@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مملكة مصر - النسخة الكاملة للتجربة</title>
+  <title>مملكة مصر - النسخة السريعة</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #1a140e; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
@@ -17,7 +18,7 @@
     .stat-box {
       background: rgba(18, 14, 10, 0.9); border: 1px solid #d4af37; border-radius: 10px;
       padding: 6px 10px; font-size: 12px; display: flex; align-items: center; gap: 5px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6); pointer-events: auto;
+      pointer-events: auto;
     }
     .gold-text { color: #ffd700; font-weight: bold; }
     .wanted-text { color: #ff4d4d; font-weight: bold; }
@@ -30,7 +31,7 @@
     .btn-ui {
       background: linear-gradient(135deg, #b8860b, #f0c440); color: #111; border: none;
       padding: 9px 14px; border-radius: 9px; font-weight: bold; font-size: 12px; cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6); text-align: center;
+      text-align: center;
     }
     .btn-ui:active { transform: scale(0.96); }
     .btn-dark { background: rgba(25, 20, 15, 0.92); color: #ffd700; border: 1px solid #d4af37; }
@@ -60,26 +61,24 @@
       width: 60px; height: 60px; border-radius: 50%; border: 2px solid #ffd700;
       background: rgba(180, 40, 40, 0.9); color: #fff; font-weight: bold; font-size: 12px;
       display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
     .round-btn.vehicle { background: rgba(40, 110, 180, 0.9); width: 52px; height: 52px; font-size: 10px; }
     .round-btn.jump { background: rgba(40, 150, 80, 0.9); width: 52px; height: 52px; font-size: 11px; }
 
     #touch-hint {
       position: fixed; bottom: 6px; width: 100%; text-align: center; z-index: 5;
-      font-size: 11px; color: rgba(255,255,255,0.75); pointer-events: none;
-      text-shadow: 0 1px 3px #000;
+      font-size: 11px; color: rgba(255,255,255,0.8); pointer-events: none;
     }
 
     #toast {
       position: fixed; top: 105px; left: 50%; transform: translateX(-50%); z-index: 25;
       background: rgba(0,0,0,0.92); border: 1px solid #ffd700; color: #ffd700;
       padding: 9px 18px; border-radius: 20px; font-size: 12px; display: none; text-align: center;
-      max-width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+      max-width: 90%;
     }
 
     #loading-overlay {
-      position: fixed; inset: 0; background: rgba(15, 11, 8, 0.92); z-index: 40;
+      position: fixed; inset: 0; background: rgba(15, 11, 8, 0.94); z-index: 40;
       display: none; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
     }
     .spinner {
@@ -107,8 +106,8 @@
 
 <div id="loading-overlay">
   <div class="spinner"></div>
-  <div style="color:#ffd700; font-weight:bold; font-size:15px;">جاري بناء المدينة المصرية وتفعيل التصادم...</div>
-  <div style="color:#ccc; font-size:12px;">سيتم ضبط حجم المدينة وإنزال اللاعب تلقائياً</div>
+  <div style="color:#ffd700; font-weight:bold; font-size:15px;">جاري تحسين أداء المدينة وتحميلها...</div>
+  <div style="color:#ccc; font-size:12px;">سيتم تسريع الخريطة لتعمل بسلاسة على الهاتف</div>
 </div>
 
 <div id="hud-top">
@@ -126,12 +125,12 @@
 </div>
 
 <div id="scale-panel">
-  <label><span>تعديل إضافي للحجم:</span> <span id="scale-val">1.00</span></label>
+  <label><span>حجم الخريطة:</span> <span id="scale-val">1.00</span></label>
   <input type="range" id="map-scale" min="0.2" max="5" step="0.1" value="1" oninput="updateMapTransform()" />
-  <label><span>ارتفاع الخريطة:</span> <span id="y-val">0</span></label>
-  <input type="range" id="map-y" min="-30" max="30" step="0.5" value="0" oninput="updateMapTransform()" />
-  <label><span>سرعة المشي:</span> <span id="speed-val">0.25</span></label>
-  <input type="range" id="player-speed" min="0.05" max="1.2" step="0.05" value="0.25" oninput="updateSpeed()" />
+  <label><span>ارتفاع الأرضية:</span> <span id="y-val">0</span></label>
+  <input type="range" id="map-y" min="-20" max="20" step="0.2" value="0" oninput="updateGroundOffset()" />
+  <label><span>سرعة المشي:</span> <span id="speed-val">0.30</span></label>
+  <input type="range" id="player-speed" min="0.05" max="1.5" step="0.05" value="0.30" oninput="updateSpeed()" />
 </div>
 
 <div id="action-panel">
@@ -147,7 +146,7 @@
   <button class="round-btn" onclick="swingSword()">⚔️<br>ضرب</button>
 </div>
 
-<div id="touch-hint">اسحب إصبعك في أي مكان للحركة والدوران • اضغط "ارفع الخريطة" لاختيار ملف المدينة</div>
+<div id="touch-hint">اسحب إصبعك في أي مكان للحركة والدوران • وضع الأداء السريع مفعّل</div>
 <div id="toast"></div>
 
 <div class="modal-overlay" id="jail-modal">
@@ -178,12 +177,12 @@
   const state = {
     level: 1, gold: 100, hasSword: false, wanted: 0,
     inVehicle: false, inJail: false, jailTime: 0, isKing: false,
-    baseSpeed: 0.25, velocityY: 0, isGrounded: false, walkCycle: 0,
-    baseAutoScale: 1
+    baseSpeed: 0.30, velocityY: 0, isGrounded: true, walkCycle: 0,
+    baseAutoScale: 1, groundLevel: 0
   };
 
-  let scene, camera, renderer, playerGroup, characterRig, leftLeg, rightLeg, leftArm, rightArmGroup, swordGroup, crownMesh, chariotGroup, w1, w2, guardGroup, raycaster, defaultGround, gridHelper;
-  let collidableMeshes = [];
+  let scene, camera, renderer, playerGroup, characterRig, leftLeg, rightLeg, leftArm, rightArmGroup, swordGroup, crownMesh, chariotGroup, w1, w2, guardGroup, defaultGround, gridHelper;
+  let buildingBoxes = []; // صناديق تصادم فائقة السرعة بدلاً من Raycasting
   let loadedMap = null;
 
   const rawCdnUrls = [
@@ -209,40 +208,37 @@
   function initGame() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xd9b382);
-    scene.fog = new THREE.FogExp2(0xd9b382, 0.0012);
+    scene.fog = new THREE.FogExp2(0xd9b382, 0.001);
 
-    camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 3000);
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 1500);
+    // تعطيل الظلال وضبط دقة الرسم لسرعة فائقة على الهاتف
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    renderer.setPixelRatio(1);
     document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xfff6e5, 0x8b6b43, 1.3));
-    const dirLight = new THREE.DirectionalLight(0xfffaed, 1.35);
+    scene.add(new THREE.HemisphereLight(0xfff6e5, 0x8b6b43, 1.4));
+    const dirLight = new THREE.DirectionalLight(0xfffaed, 1.1);
     dirLight.position.set(100, 180, 100);
-    dirLight.castShadow = true;
     scene.add(dirLight);
 
     defaultGround = new THREE.Mesh(
       new THREE.PlaneGeometry(500, 500),
-      new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
+      new THREE.MeshLambertMaterial({ color: 0xc29b61 })
     );
     defaultGround.rotation.x = -Math.PI / 2;
-    defaultGround.receiveShadow = true;
     scene.add(defaultGround);
 
-    gridHelper = new THREE.GridHelper(500, 100, 0x8a6636, 0xa8824e);
+    gridHelper = new THREE.GridHelper(500, 80, 0x8a6636, 0xa8824e);
     scene.add(gridHelper);
-    collidableMeshes = [defaultGround];
 
-    // بناء شخصية المحارب المصري
+    // شخصية المحارب المصري
     playerGroup = new THREE.Group();
     characterRig = new THREE.Group();
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc68642 });
-    const tunicMat = new THREE.MeshStandardMaterial({ color: 0xf5f2eb });
-    const beltMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7 });
+    const skinMat = new THREE.MeshLambertMaterial({ color: 0xc68642 });
+    const tunicMat = new THREE.MeshLambertMaterial({ color: 0xf5f2eb });
+    const beltMat = new THREE.MeshLambertMaterial({ color: 0xd4af37 });
 
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.3), tunicMat);
     torso.position.y = 1.15;
@@ -252,16 +248,16 @@
     belt.position.y = 0.82;
     characterRig.add(belt);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat);
     head.position.y = 1.75;
     characterRig.add(head);
 
-    const nemes = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x1e3f66 }));
+    const nemes = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.45, 8), new THREE.MeshLambertMaterial({ color: 0x1e3f66 }));
     nemes.position.set(0, 1.82, 0.04);
     nemes.rotation.x = -0.2;
     characterRig.add(nemes);
 
-    crownMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.9 }));
+    crownMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.25, 10), beltMat);
     crownMesh.position.y = 2.08;
     crownMesh.visible = false;
     characterRig.add(crownMesh);
@@ -278,8 +274,8 @@
     const rightArm = new THREE.Mesh(armGeo, skinMat); rightArm.position.y = -0.25; rightArmGroup.add(rightArm);
 
     swordGroup = new THREE.Group();
-    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25), beltMat);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.14), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.9 }));
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25, 8), beltMat);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.14), new THREE.MeshLambertMaterial({ color: 0xe8e8e8 }));
     blade.position.y = 0.55;
     swordGroup.add(hilt, blade);
     swordGroup.position.set(0, -0.5, -0.1);
@@ -290,30 +286,28 @@
     playerGroup.add(characterRig);
 
     chariotGroup = new THREE.Group();
-    const chariotBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 2.0), new THREE.MeshStandardMaterial({ color: 0x7a3b10 }));
+    const chariotBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 2.0), new THREE.MeshLambertMaterial({ color: 0x7a3b10 }));
     chariotBody.position.y = 0.55;
     chariotGroup.add(chariotBody);
 
-    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 16);
+    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 12);
     wheelGeo.rotateZ(Math.PI / 2);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x3d1e08 });
+    const wheelMat = new THREE.MeshLambertMaterial({ color: 0x3d1e08 });
     w1 = new THREE.Mesh(wheelGeo, wheelMat); w1.position.set(-0.78, 0.42, 0.3);
     w2 = new THREE.Mesh(wheelGeo, wheelMat); w2.position.set(0.78, 0.42, 0.3);
     chariotGroup.add(w1, w2);
     chariotGroup.visible = false;
     playerGroup.add(chariotGroup);
 
-    playerGroup.position.set(0, 2, 0);
+    playerGroup.position.set(0, 0, 0);
     scene.add(playerGroup);
 
     guardGroup = new THREE.Group();
-    const guardBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.5, 12), new THREE.MeshStandardMaterial({ color: 0x990000 }));
+    const guardBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.5, 10), new THREE.MeshLambertMaterial({ color: 0x990000 }));
     guardBody.position.y = 0.85;
     guardGroup.add(guardBody);
     guardGroup.position.set(18, 0, 18);
     scene.add(guardGroup);
-
-    raycaster = new THREE.Raycaster();
 
     const loader = new THREE.GLTFLoader();
     const dracoLoader = new THREE.DRACOLoader();
@@ -333,45 +327,42 @@
         if (loadedMap) scene.remove(loadedMap);
         loadedMap = gltf.scene;
 
-        // 1. حساب أبعاد المدينة وضبطها تلقائياً لتكون بعرض 240 وحدة مناسبة لحجم اللاعب
+        // ضبط حجم المدينة تلقائياً لتكون بعرض 240 وحدة
         const rawBox = new THREE.Box3().setFromObject(loadedMap);
         const rawSize = rawBox.getSize(new THREE.Vector3());
         const maxDim = Math.max(rawSize.x, rawSize.z);
         state.baseAutoScale = maxDim > 0 ? (240 / maxDim) : 1;
         loadedMap.scale.set(state.baseAutoScale, state.baseAutoScale, state.baseAutoScale);
 
-        // 2. توسيط المدينة ووضع أرضيتها عند الصفر بدقة
         const scaledBox = new THREE.Box3().setFromObject(loadedMap);
         const center = scaledBox.getCenter(new THREE.Vector3());
         loadedMap.position.x = -center.x;
         loadedMap.position.z = -center.z;
         loadedMap.position.y = -scaledBox.min.y;
 
-        scene.add(loadedMap);
-        defaultGround.visible = false;
-        gridHelper.visible = false;
-        scene.fog = new THREE.FogExp2(0xd9b382, 0.0007);
-
-        collidableMeshes = [];
+        // تبسيط خامات الخريطة لتعمل بسرعة صاروخية على الهاتف
         loadedMap.traverse(child => {
           if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-            collidableMeshes.push(child);
+            child.frustumCulled = true;
+            if (child.material && child.material.map) {
+              child.material.map.anisotropy = 1;
+            }
           }
         });
 
-        // 3. إنزال اللاعب فوق مركز المدينة تلقائياً
-        const finalBox = new THREE.Box3().setFromObject(loadedMap);
-        playerGroup.position.set(0, finalBox.max.y + 1.5, 0);
-        state.velocityY = 0;
+        scene.add(loadedMap);
+        defaultGround.visible = false;
+        gridHelper.visible = false;
+
+        buildFastCollisionBoxes();
+        resetPlayerPos();
 
         loadingScreen.style.display = 'none';
-        showToast('✅ تم تحميل المدينة وضبط حجمها وإنزال اللاعب تلقائياً!');
+        showToast('⚡ تم تحميل المدينة بوضع السرعة الفائقة!');
       }, undefined, function(err) {
         console.error(err);
         loadingScreen.style.display = 'none';
-        showToast('❌ حدث خطأ في تحميل الملف. تأكد أنه بصيغة .glb');
+        showToast('❌ حدث خطأ في تحميل الملف');
       });
     });
 
@@ -380,42 +371,39 @@
     animate();
   }
 
-  function canMoveTo(nextPos) {
-    const heights = [0.5, 1.25];
-    const moveDir = new THREE.Vector3().subVectors(nextPos, playerGroup.position);
-    moveDir.y = 0;
-    if (moveDir.length() === 0) return true;
-    moveDir.normalize();
-    const collisionRadius = state.inVehicle ? 1.25 : 0.65;
-
-    for (let h of heights) {
-      const origin = new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + h, playerGroup.position.z);
-      raycaster.set(origin, moveDir);
-      raycaster.far = collisionRadius;
-      if (raycaster.intersectObjects(collidableMeshes, true).length > 0) return false;
-    }
-    return true;
+  // بناء صناديق تصادم خفيفة جداً للمباني بدلاً من Raycaster الثقيل
+  function buildFastCollisionBoxes() {
+    buildingBoxes = [];
+    if (!loadedMap) return;
+    loadedMap.updateMatrixWorld(true);
+    loadedMap.traverse(child => {
+      if (child.isMesh) {
+        const box = new THREE.Box3().setFromObject(child);
+        const size = box.getSize(new THREE.Vector3());
+        // اعتبار المجسم جداراً أو مبنى فقط إذا كان ارتفاعه أكبر من 1.2م وليس الأرضية المسطحة الكبيرة
+        if (size.y > 1.2 && size.x < 120 && size.z < 120) {
+          // تقليص صندوق التصادم قليلاً لعدم عرقلة اللاعب في الشوارع الضيقة
+          box.min.x += 0.25; box.max.x -= 0.25;
+          box.min.z += 0.25; box.max.z -= 0.25;
+          buildingBoxes.push(box);
+        }
+      }
+    });
   }
 
-  function updateGroundHeight() {
-    const origin = new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.8, playerGroup.position.z);
-    raycaster.set(origin, new THREE.Vector3(0, -1, 0));
-    raycaster.far = 40;
-    const hits = raycaster.intersectObjects(collidableMeshes, true);
-
-    if (hits.length > 0) {
-      const groundY = hits[0].point.y;
-      if (playerGroup.position.y <= groundY + 0.18 && state.velocityY <= 0) {
-        playerGroup.position.y = groundY;
-        state.velocityY = 0;
-        state.isGrounded = true;
-        return;
+  function canMoveToFast(nextPos) {
+    const r = state.inVehicle ? 0.9 : 0.45;
+    const pY = nextPos.y + 0.5;
+    for (let i = 0; i < buildingBoxes.length; i++) {
+      const b = buildingBoxes[i];
+      if (pY >= b.min.y && pY <= b.max.y) {
+        if (nextPos.x + r > b.min.x && nextPos.x - r < b.max.x &&
+            nextPos.z + r > b.min.z && nextPos.z - r < b.max.z) {
+          return false;
+        }
       }
     }
-    state.isGrounded = false;
-    state.velocityY -= 0.025;
-    playerGroup.position.y += state.velocityY;
-    if (playerGroup.position.y < -60) resetPlayerPos();
+    return true;
   }
 
   function toggleScalePanel() {
@@ -425,9 +413,7 @@
 
   function updateMapTransform() {
     const mult = parseFloat(document.getElementById('map-scale').value);
-    const yOffset = parseFloat(document.getElementById('map-y').value);
     document.getElementById('scale-val').innerText = mult.toFixed(2);
-    document.getElementById('y-val').innerText = yOffset;
     if (loadedMap) {
       const s = state.baseAutoScale * mult;
       loadedMap.scale.set(s, s, s);
@@ -435,8 +421,16 @@
       const center = box.getCenter(new THREE.Vector3());
       loadedMap.position.x -= center.x;
       loadedMap.position.z -= center.z;
-      loadedMap.position.y = (-box.min.y + loadedMap.position.y) + yOffset;
+      loadedMap.position.y = -box.min.y;
+      buildFastCollisionBoxes();
     }
+  }
+
+  function updateGroundOffset() {
+    const yVal = parseFloat(document.getElementById('map-y').value);
+    document.getElementById('y-val').innerText = yVal;
+    state.groundLevel = yVal;
+    playerGroup.position.y = yVal;
   }
 
   function updateSpeed() {
@@ -446,19 +440,13 @@
   }
 
   function resetPlayerPos() {
-    if (!playerGroup) return;
-    let dropY = 15;
-    if (loadedMap) {
-      const box = new THREE.Box3().setFromObject(loadedMap);
-      dropY = box.max.y + 1.5;
-    }
-    playerGroup.position.set(0, dropY, 0);
+    playerGroup.position.set(0, state.groundLevel, 0);
     state.velocityY = 0;
-    showToast('📍 تم إنزال اللاعب في مركز المدينة');
+    showToast('📍 تم وضع اللاعب في مركز المدينة');
   }
 
   function jumpPlayer() {
-    if (state.isGrounded && !state.inJail) { state.velocityY = 0.42; state.isGrounded = false; }
+    if (state.isGrounded && !state.inJail) { state.velocityY = 0.35; state.isGrounded = false; }
   }
 
   let isDragging = false, startX = 0, startY = 0, moveForward = 0, moveTurn = 0;
@@ -621,7 +609,10 @@
         const nextPos = playerGroup.position.clone();
         nextPos.x -= Math.sin(playerGroup.rotation.y) * finalForward * currentSpeed;
         nextPos.z -= Math.cos(playerGroup.rotation.y) * finalForward * currentSpeed;
-        if (canMoveTo(nextPos)) { playerGroup.position.x = nextPos.x; playerGroup.position.z = nextPos.z; }
+        if (canMoveToFast(nextPos)) {
+          playerGroup.position.x = nextPos.x;
+          playerGroup.position.z = nextPos.z;
+        }
 
         if (!state.inVehicle) {
           state.walkCycle += 0.18;
@@ -631,7 +622,16 @@
         } else { w1.rotation.x += 0.2; w2.rotation.x += 0.2; }
       } else { leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0; }
 
-      updateGroundHeight();
+      // فيزياء القفز الخفيفة والسريعة
+      if (!state.isGrounded) {
+        state.velocityY -= 0.02;
+        playerGroup.position.y += state.velocityY;
+        if (playerGroup.position.y <= state.groundLevel) {
+          playerGroup.position.y = state.groundLevel;
+          state.velocityY = 0;
+          state.isGrounded = true;
+        }
+      }
 
       if (state.wanted > 0) {
         const dir = new THREE.Vector3().subVectors(playerGroup.position, guardGroup.position);
@@ -648,16 +648,9 @@
     const camOffset = new THREE.Vector3(0, state.inVehicle ? 3.2 : 2.3, state.inVehicle ? 6.0 : 4.2);
     camOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
     const targetCamPos = playerGroup.position.clone().add(camOffset);
-
-    const camDir = new THREE.Vector3().subVectors(targetCamPos, playerGroup.position).normalize();
-    raycaster.set(new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.6, playerGroup.position.z), camDir);
-    raycaster.far = camOffset.length();
-    const camHits = raycaster.intersectObjects(collidableMeshes, true);
-    if (camHits.length > 0 && camHits[0].distance > 1.0) {
-      camera.position.lerp(camHits[0].point.clone().addScaledVector(camDir, -0.35), 0.25);
-    } else { camera.position.lerp(targetCamPos, 0.16); }
-
+    camera.position.lerp(targetCamPos, 0.18);
     camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.35, playerGroup.position.z);
+
     renderer.render(scene, camera);
   }
 </script>
