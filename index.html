@@ -3,43 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>خريطة مصر المصغرة 3D - عالم مفتوح</title>
+  <title>خريطة طريق طنطا - كفر الزيات 3D</title>
+  
+  <!-- شيل المسافات من الرابطين دول بعد اللصق -->
+  <link href="https://unpkg.com /maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { overflow: hidden; background: #87ceeb; font-family: Tahoma, Arial, sans-serif; touch-action: none; }
-    #canvas-container { width: 100vw; height: 100vh; display: block; }
-    
+    body { overflow: hidden; font-family: Tahoma, Arial, sans-serif; background: #0f172a; }
+    #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+
     #hud-top {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: center;
       pointer-events: none; z-index: 10;
     }
     .badge {
-      background: rgba(15, 23, 42, 0.85); color: #fff;
+      background: rgba(15, 23, 42, 0.9); color: #fff;
       padding: 8px 14px; border-radius: 20px; font-size: 13px;
-      backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    #fps { color: #4ade80; font-weight: bold; direction: ltr; }
 
-    #cities-bar {
+    #places-bar {
       position: fixed; bottom: 16px; left: 10px; right: 10px;
       display: flex; gap: 8px; overflow-x: auto; padding: 6px;
       z-index: 10; scrollbar-width: none;
     }
-    #cities-bar::-webkit-scrollbar { display: none; }
-    .city-btn {
-      flex: 0 0 auto; background: rgba(15, 23, 42, 0.9); color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.2); padding: 10px 16px;
+    #places-bar::-webkit-scrollbar { display: none; }
+    .place-btn {
+      flex: 0 0 auto; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2); padding: 10px 15px;
       border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer;
-      transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    .city-btn:active, .city-btn.active {
+    .place-btn:active, .place-btn.active {
       background: #eab308; color: #0f172a; border-color: #fef08a; transform: scale(0.96);
     }
 
     #hint {
       position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.65); color: #e2e8f0; padding: 5px 12px;
+      background: rgba(0,0,0,0.7); color: #e2e8f0; padding: 5px 12px;
       border-radius: 12px; font-size: 11px; pointer-events: none; z-index: 9;
       white-space: nowrap;
     }
@@ -48,317 +53,135 @@
 <body>
 
   <div id="hud-top">
-    <div class="badge" id="current-region">📍 نظرة عامة على مصر</div>
-    <div class="badge">FPS: <span id="fps">60</span></div>
+    <div class="badge" id="location-title">📍 خط طنطا - كفر الزيات بالكامل</div>
+    <div class="badge">3D Live Map</div>
   </div>
-  <div id="hint">اسحب بإصبع للتدوير • إصبعين للزووم والتحريك</div>
+  <div id="hint">الخط الأصفر يوضح طريق طنطا - كفر الزيات الزراعي</div>
 
-  <div id="cities-bar">
-    <button class="city-btn active" onclick="flyTo('overview', this)">🇪🇬 مصر بالكامل</button>
-    <button class="city-btn" onclick="flyTo('alex', this)">🌊 الإسكندرية</button>
-    <button class="city-btn" onclick="flyTo('tanta', this)">🌿 طنطا والدلتا</button>
-    <button class="city-btn" onclick="flyTo('cairo', this)">🏛️ القاهرة والجيزة</button>
-    <button class="city-btn" onclick="flyTo('suez', this)">🚢 السويس وسيناء</button>
-    <button class="city-btn" onclick="flyTo('luxor', this)">🏺 الأقصر</button>
-    <button class="city-btn" onclick="flyTo('aswan', this)">⚡ أسوان</button>
+  <div id="places-bar">
+    <button class="place-btn active" onclick="goSpot('fullRoute', this)">🛣️ الخط بالكامل</button>
+    <button class="place-btn" onclick="goSpot('tantaCenter', this)">🏙️ وسط طنطا والمحطة</button>
+    <button class="place-btn" onclick="goSpot('tantaExit', this)">🚦 مخرج طنطا الزراعي</button>
+    <button class="place-btn" onclick="goSpot('shubra', this)">🌾 شبرا النملة والطريق</button>
+    <button class="place-btn" onclick="goSpot('kzEntrance', this)">🏭 مدخل كفر الزيات</button>
+    <button class="place-btn" onclick="goSpot('kzBridge', this)">🌉 وسط كفر الزيات والنيل</button>
   </div>
 
-  <div id="canvas-container"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <div id="map"></div>
 
   <script>
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0008);
+    const map = new maplibregl.Map({
+      container: 'map',
+      style:'https://tiles.openfreemap.org/styles/liberty', // شيل المسافات من الرابط ده
+      center: [30.9050, 30.8050], // منتصف المسافة بين طنطا وكفر الزيات
+      zoom: 12.6,
+      pitch: 58,
+      bearing: -35,
+      antialias: true
+    });
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 2200);
-    camera.position.set(0, 480, 560);
+    // إحداثيات مسار الطريق الزراعي من طنطا إلى كفر الزيات
+    const routeCoordinates = [
+      [30.9995, 30.7832], // ميدان المحطة طنطا
+      [30.9850, 30.7910], // شارع الجلاء / الخروج من طنطا
+      [30.9710, 30.7975], // تقاطع الطريق الزراعي السريع
+      [30.9450, 30.8040], // منطقة شبرا النملة
+      [30.9120, 30.8115], // منتصف الطريق الزراعي والقرى
+      [30.8750, 30.8180], // دلبشان والاقتراب من كفر الزيات
+      [30.8380, 30.8225], // مدخل مدينة كفر الزيات والمصانع
+      [30.8180, 30.8245], // وسط مدينة كفر الزيات
+      [30.8115, 30.8255]  // كوبري كفر الزيات على نهر النيل (فرع رشيد)
+    ];
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    container.appendChild(renderer.domElement);
-
-    const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI / 2.15;
-    controls.minDistance = 25;
-    controls.maxDistance = 1100;
-
-    // الإضاءة الواقعية
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xeed9b7, 0.95);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.25);
-    sunLight.position.set(300, 500, 200);
-    scene.add(sunLight);
-
-    // الأرض الرملية لمصر
-    const desert = new THREE.Mesh(
-      new THREE.PlaneGeometry(1600, 1800),
-      new THREE.MeshLambertMaterial({ color: 0xe6c88a })
-    );
-    desert.rotation.x = -Math.PI / 2;
-    scene.add(desert);
-
-    // البحر المتوسط
-    const medSea = new THREE.Mesh(
-      new THREE.PlaneGeometry(1600, 450),
-      new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 80 })
-    );
-    medSea.rotation.x = -Math.PI / 2;
-    medSea.position.set(0, 0.3, -675);
-    scene.add(medSea);
-
-    // مثلث الدلتا الأخضر
-    const deltaShape = new THREE.Shape();
-    deltaShape.moveTo(0, 40);
-    deltaShape.lineTo(-140, 260);
-    deltaShape.lineTo(130, 260);
-    deltaShape.closePath();
-    const deltaMesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(deltaShape),
-      new THREE.MeshLambertMaterial({ color: 0x4d7c0f })
-    );
-    deltaMesh.rotation.x = -Math.PI / 2;
-    deltaMesh.position.set(-10, 0.4, -190);
-    scene.add(deltaMesh);
-
-    // رسم مجرى نهر النيل وفرعي الدلتا
-    function createRiver(points, width) {
-      const curve = new THREE.CatmullRomCurve3(points);
-      const geo = new THREE.TubeGeometry(curve, 64, width, 4, false);
-      geo.scale(1, 0.05, 1);
-      const mat = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, shininess: 90 });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.y = 0.5;
-      scene.add(mesh);
-    }
-
-    createRiver([
-      new THREE.Vector3(-20, 0, 620),
-      new THREE.Vector3(25, 0, 430),
-      new THREE.Vector3(-15, 0, 220),
-      new THREE.Vector3(-10, 0, -40),
-      new THREE.Vector3(-10, 0, -230)
-    ], 11);
-
-    createRiver([
-      new THREE.Vector3(-10, 0, -230),
-      new THREE.Vector3(-65, 0, -340),
-      new THREE.Vector3(-105, 0, -455)
-    ], 6);
-
-    createRiver([
-      new THREE.Vector3(-10, 0, -230),
-      new THREE.Vector3(45, 0, -340),
-      new THREE.Vector3(85, 0, -455)
-    ], 6);
-
-    // البحر الأحمر وقناة السويس
-    const redSea = new THREE.Mesh(
-      new THREE.BoxGeometry(140, 1, 750),
-      new THREE.MeshPhongMaterial({ color: 0x0369a1, shininess: 85 })
-    );
-    redSea.position.set(270, 0.3, 220);
-    redSea.rotation.y = 0.22;
-    scene.add(redSea);
-
-    const suezCanal = new THREE.Mesh(
-      new THREE.BoxGeometry(10, 1, 240),
-      new THREE.MeshPhongMaterial({ color: 0x0284c7 })
-    );
-    suezCanal.position.set(175, 0.4, -330);
-    scene.add(suezCanal);
-
-    // بيانات المحافظات
-    const cities = {
-      overview: { name: 'نظرة عامة على مصر', pos: [0, 0, 0], cam: [0, 520, 600] },
-      alex:     { name: 'الإسكندرية (عروس البحر)', pos: [-155, 0, -445], cam: [-155, 75, -340], blocks: 5 },
-      tanta:    { name: 'طنطا (قلب الدلتا)', pos: [-15, 0, -330], cam: [-15, 65, -240], blocks: 4 },
-      cairo:    { name: 'القاهرة والجيزة', pos: [-10, 0, -210], cam: [-10, 95, -90], blocks: 7 },
-      suez:     { name: 'السويس وسيناء', pos: [175, 0, -220], cam: [175, 80, -110], blocks: 4 },
-      luxor:    { name: 'الأقصر (طيبة)', pos: [20, 0, 420], cam: [20, 70, 510], blocks: 4 },
-      aswan:    { name: 'أسوان والسد العالي', pos: [-20, 0, 600], cam: [-20, 75, 690], blocks: 4 }
-    };
-
-    // الطرق السريعة بين المحافظات
-    function buildHighway(points) {
-      const curve = new THREE.CatmullRomCurve3(points);
-      const geo = new THREE.TubeGeometry(curve, 80, 4.2, 4, false);
-      geo.scale(1, 0.08, 1);
-      const mat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-      const road = new THREE.Mesh(geo, mat);
-      road.position.y = 0.8;
-      scene.add(road);
-    }
-
-    buildHighway([new THREE.Vector3(-155, 0, -445), new THREE.Vector3(-110, 0, -330), new THREE.Vector3(-35, 0, -210)]);
-    buildHighway([new THREE.Vector3(-155, 0, -445), new THREE.Vector3(-15, 0, -330), new THREE.Vector3(-10, 0, -210)]);
-    buildHighway([new THREE.Vector3(-10, 0, -210), new THREE.Vector3(85, 0, -215), new THREE.Vector3(175, 0, -220)]);
-    buildHighway([new THREE.Vector3(-10, 0, -210), new THREE.Vector3(-25, 0, 120), new THREE.Vector3(20, 0, 420), new THREE.Vector3(-20, 0, 600)]);
-
-    // توليد الشوارع والعمارات بتقنية InstancedMesh للأداء الخارق
-    const allBuildings = [];
-    const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-
-    Object.entries(cities).forEach(([key, city]) => {
-      if (key === 'overview') return;
-      const [cx, , cz] = city.pos;
-      const grid = city.blocks;
-      const spacing = 18;
-      const citySize = grid * spacing;
-
-      for (let i = -grid / 2; i <= grid / 2; i++) {
-        const streetH = new THREE.Mesh(new THREE.BoxGeometry(citySize, 0.3, 3.2), roadMat);
-        streetH.position.set(cx, 0.7, cz + i * spacing);
-        scene.add(streetH);
-
-        const streetV = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, citySize), roadMat);
-        streetV.position.set(cx + i * spacing, 0.7, cz);
-        scene.add(streetV);
-      }
-
-      for (let x = -grid / 2; x < grid / 2; x++) {
-        for (let z = -grid / 2; z < grid / 2; z++) {
-          if (x === 0 && z === 0) continue;
-          const bx = cx + (x + 0.5) * spacing;
-          const bz = cz + (z + 0.5) * spacing;
-
-          for (let b = 0; b < 2; b++) {
-            const offsetX = (b === 0 ? -3.5 : 3.5);
-            const height = 8 + Math.random() * 18;
-            allBuildings.push({
-              x: bx + offsetX,
-              y: height / 2 + 0.7,
-              z: bz + (Math.random() - 0.5) * 4,
-              w: 5.5,
-              h: height,
-              d: 6.5,
-              color: [0xfde68a, 0xfed7aa, 0xe2e8f0, 0xfecaca, 0xd9f99d][Math.floor(Math.random() * 5)]
-            });
+    map.on('load', () => {
+      // 1. إضافة خط مسار الطريق بين المدينتين
+      map.addSource('tanta-kz-route', {
+        'type': 'geojson',
+        'data': {
+          'type': 'Feature',
+          'geometry': {
+            'type': 'LineString',
+            'coordinates': routeCoordinates
           }
         }
-      }
-    });
+      });
 
-    const bGeo = new THREE.BoxGeometry(1, 1, 1);
-    const bMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const instancedBuildings = new THREE.InstancedMesh(bGeo, bMat, allBuildings.length);
-    const dummy = new THREE.Object3D();
-    const colorObj = new THREE.Color();
+      // إطار خارجي للخط
+      map.addLayer({
+        'id': 'route-outline',
+        'type': 'line',
+        'source': 'tanta-kz-route',
+        'layout': { 'line-join': 'round', 'line-cap': 'round' },
+        'paint': { 'line-color': '#0f172a', 'line-width': 9 }
+      });
 
-    allBuildings.forEach((b, i) => {
-      dummy.position.set(b.x, b.y, b.z);
-      dummy.scale.set(b.w, b.h, b.d);
-      dummy.updateMatrix();
-      instancedBuildings.setMatrixAt(i, dummy.matrix);
-      colorObj.setHex(b.color);
-      instancedBuildings.setColorAt(i, colorObj);
-    });
-    scene.add(instancedBuildings);
+      // خط الطريق الأصفر المضيء
+      map.addLayer({
+        'id': 'route-line',
+        'type': 'line',
+        'source': 'tanta-kz-route',
+        'layout': { 'line-join': 'round', 'line-cap': 'round' },
+        'paint': { 'line-color': '#eab308', 'line-width': 5 }
+      });
 
-    // المعالم المصرية
-    const pyrMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-    [
-      { x: -55, z: -195, s: 18 },
-      { x: -72, z: -180, s: 14 },
-      { x: -85, z: -168, s: 10 }
-    ].forEach(p => {
-      const pyr = new THREE.Mesh(new THREE.ConeGeometry(p.s, p.s * 0.85, 4), pyrMat);
-      pyr.position.set(p.x, (p.s * 0.85) / 2, p.z);
-      pyr.rotation.y = Math.PI / 4;
-      scene.add(pyr);
-    });
-
-    const tower = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.8, 2.5, 42, 12),
-      new THREE.MeshLambertMaterial({ color: 0xf1f5f9 })
-    );
-    tower.position.set(-10, 21, -210);
-    scene.add(tower);
-
-    const citadel = new THREE.Mesh(
-      new THREE.BoxGeometry(14, 12, 14),
-      new THREE.MeshLambertMaterial({ color: 0xfef3c7 })
-    );
-    citadel.position.set(-155, 6, -455);
-    scene.add(citadel);
-
-    for (let i = -2; i <= 2; i++) {
-      const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.2, 1.4, 14, 8),
-        new THREE.MeshLambertMaterial({ color: 0xf59e0b })
-      );
-      col.position.set(20 + i * 4, 7, 420);
-      scene.add(col);
-    }
-
-    const dam = new THREE.Mesh(
-      new THREE.BoxGeometry(36, 8, 10),
-      new THREE.MeshLambertMaterial({ color: 0x64748b })
-    );
-    dam.position.set(-20, 4, 625);
-    scene.add(dam);
-
-    let targetCamPos = null;
-    let targetLookAt = null;
-
-    window.flyTo = function(cityKey, btnEl) {
-      const c = cities[cityKey];
-      if (!c) return;
-      document.getElementById('current-region').innerText = '📍 ' + c.name;
-      document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-
-      targetCamPos = new THREE.Vector3(...c.cam);
-      targetLookAt = new THREE.Vector3(...c.pos);
-    };
-
-    controls.addEventListener('start', () => {
-      targetCamPos = null;
-      targetLookAt = null;
-    });
-
-    let lastTime = performance.now();
-    let frames = 0;
-    const fpsEl = document.getElementById('fps');
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      if (targetCamPos && targetLookAt) {
-        camera.position.lerp(targetCamPos, 0.06);
-        controls.target.lerp(targetLookAt, 0.06);
-        if (camera.position.distanceTo(targetCamPos) < 1.5) {
-          targetCamPos = null;
-          targetLookAt = null;
+      // 2. إضافة المباني والعمارات 3D في طنطا وكفر الزيات والقرى بينهم
+      const layers = map.getStyle().layers;
+      let labelLayerId;
+      for (let i = 0; i < layers.length; i++) {
+        if (layers[i].type === 'symbol' && layers[i].layout['text-field']) {
+          labelLayerId = layers[i].id;
+          break;
         }
       }
 
-      controls.update();
-      renderer.render(scene, camera);
-
-      frames++;
-      const now = performance.now();
-      if (now >= lastTime + 1000) {
-        fpsEl.innerText = frames;
-        frames = 0;
-        lastTime = now;
+      if (!map.getLayer('3d-buildings')) {
+        map.addLayer({
+          'id': '3d-buildings',
+          'source': 'openmaptiles',
+          'source-layer': 'building',
+          'type': 'fill-extrusion',
+          'minzoom': 13,
+          'paint': {
+            'fill-extrusion-color': [
+              'interpolate', ['linear'], ['get', 'render_height'],
+              0, '#e2e8f0',
+              12, '#fde68a',
+              25, '#fed7aa',
+              45, '#cbd5e1'
+            ],
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 14],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.92
+          }
+        }, labelLayerId);
       }
-    }
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    animate();
+    // محطات الطريق للتنقل السريع
+    const spots = {
+      fullRoute:   { title: 'خط طنطا - كفر الزيات بالكامل', coords: [30.9050, 30.8050], zoom: 12.6, bearing: -35, pitch: 58 },
+      tantaCenter: { title: 'طنطا - ميدان المحطة ووسط البلد', coords: [30.9995, 30.7832], zoom: 16.2, bearing: -45, pitch: 62 },
+      tantaExit:   { title: 'مخرج طنطا - الطريق الزراعي', coords: [30.9710, 30.7975], zoom: 15.8, bearing: -60, pitch: 62 },
+      shubra:      { title: 'شبرا النملة - الطريق الزراعي', coords: [30.9450, 30.8040], zoom: 15.6, bearing: -65, pitch: 62 },
+      kzEntrance:  { title: 'مدخل كفر الزيات ومنطقة المصانع', coords: [30.8380, 30.8225], zoom: 15.8, bearing: -70, pitch: 62 },
+      kzBridge:    { title: 'وسط كفر الزيات وكوبري النيل', coords: [30.8145, 30.8250], zoom: 16.2, bearing: -75, pitch: 62 }
+    };
+
+    window.goSpot = function(key, btn) {
+      const s = spots[key];
+      if (!s) return;
+      document.getElementById('location-title').innerText = '📍 ' + s.title;
+      document.querySelectorAll('.place-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      map.flyTo({
+        center: s.coords,
+        zoom: s.zoom,
+        pitch: s.pitch,
+        bearing: s.bearing,
+        speed: 1.1
+      });
+    };
   </script>
 </body>
 </html>
