@@ -9,20 +9,18 @@
     body { overflow: hidden; background: #87ceeb; font-family: Tahoma, Arial, sans-serif; touch-action: none; }
     #canvas-container { width: 100vw; height: 100vh; display: block; }
     
-    /* شريط المعلومات العلوي */
     #hud-top {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: center;
       pointer-events: none; z-index: 10;
     }
     .badge {
-      background: rgba(15, 23, 42, 0.8); color: #fff;
+      background: rgba(15, 23, 42, 0.85); color: #fff;
       padding: 8px 14px; border-radius: 20px; font-size: 13px;
       backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15);
     }
     #fps { color: #4ade80; font-weight: bold; direction: ltr; }
 
-    /* أزرار التنقل بين المحافظات */
     #cities-bar {
       position: fixed; bottom: 16px; left: 10px; right: 10px;
       display: flex; gap: 8px; overflow-x: auto; padding: 6px;
@@ -30,7 +28,7 @@
     }
     #cities-bar::-webkit-scrollbar { display: none; }
     .city-btn {
-      flex: 0 0 auto; background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+      flex: 0 0 auto; background: rgba(15, 23, 42, 0.9); color: #f8fafc;
       border: 1px solid rgba(255,255,255,0.2); padding: 10px 16px;
       border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer;
       transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
@@ -39,10 +37,9 @@
       background: #eab308; color: #0f172a; border-color: #fef08a; transform: scale(0.96);
     }
 
-    /* تعليمات اللمس */
     #hint {
       position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.6); color: #e2e8f0; padding: 5px 12px;
+      background: rgba(0,0,0,0.65); color: #e2e8f0; padding: 5px 12px;
       border-radius: 12px; font-size: 11px; pointer-events: none; z-index: 9;
       white-space: nowrap;
     }
@@ -68,59 +65,47 @@
 
   <div id="canvas-container"></div>
 
-  <!-- استدعاء مكتبة Three.js وأداة التحكم OrbitControls -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
-  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-    // 1. إعداد المشهد والكاميرا والريندر بأعلى أداء للموبايل
+  <script>
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.FogExp2(0xdbeafe, 0.00085); // ضباب للواقعية وإخفاء الحدود البعيدة
+    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0008);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 2200);
     camera.position.set(0, 480, 560);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // منع التهنيج على الشاشات عالية الكثافة
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     container.appendChild(renderer.domElement);
 
-    // 2. التحكم باللمس والماوس
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI / 2.15; // منع الكاميرا من النزول تحت الأرض
+    controls.maxPolarAngle = Math.PI / 2.15;
     controls.minDistance = 25;
     controls.maxDistance = 1100;
 
-    // 3. الإضاءة الواقعية (شمس + إضاءة محيطية)
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xeed9b7, 0.9);
+    // الإضاءة الواقعية
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xeed9b7, 0.95);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.3);
+    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.25);
     sunLight.position.set(300, 500, 200);
     scene.add(sunLight);
 
-    // 4. بناء التضاريس والمياه (الصحراء، البحر المتوسط، البحر الأحمر، نهر النيل)
-    // الأرض الرملية الأساسية
-    const desertGeo = new THREE.PlaneGeometry(1600, 1800);
-    const desertMat = new THREE.MeshLambertMaterial({ color: 0xe6c88a });
-    const desert = new THREE.Mesh(desertGeo, desertMat);
+    // الأرض الرملية لمصر
+    const desert = new THREE.Mesh(
+      new THREE.PlaneGeometry(1600, 1800),
+      new THREE.MeshLambertMaterial({ color: 0xe6c88a })
+    );
     desert.rotation.x = -Math.PI / 2;
     scene.add(desert);
 
-    // البحر المتوسط (الشمال)
+    // البحر المتوسط
     const medSea = new THREE.Mesh(
       new THREE.PlaneGeometry(1600, 450),
       new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 80 })
@@ -143,11 +128,9 @@
     deltaMesh.position.set(-10, 0.4, -190);
     scene.add(deltaMesh);
 
-    // مسار نهر النيل من أسوان للقاهرة + فرعي دمياط ورشيد
+    // رسم مجرى نهر النيل وفرعي الدلتا
     function createRiver(points, width) {
       const curve = new THREE.CatmullRomCurve3(points);
-      const pts = curve.getPoints(60);
-      const shapePts = [];
       const geo = new THREE.TubeGeometry(curve, 64, width, 4, false);
       geo.scale(1, 0.05, 1);
       const mat = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, shininess: 90 });
@@ -156,7 +139,6 @@
       scene.add(mesh);
     }
 
-    // المجرى الرئيسي للنيل (أسوان -> الأقصر -> القاهرة)
     createRiver([
       new THREE.Vector3(-20, 0, 620),
       new THREE.Vector3(25, 0, 430),
@@ -165,21 +147,19 @@
       new THREE.Vector3(-10, 0, -230)
     ], 11);
 
-    // فرع رشيد (غرب الدلتا)
     createRiver([
       new THREE.Vector3(-10, 0, -230),
       new THREE.Vector3(-65, 0, -340),
       new THREE.Vector3(-105, 0, -455)
     ], 6);
 
-    // فرع دمياط (شرق الدلتا)
     createRiver([
       new THREE.Vector3(-10, 0, -230),
       new THREE.Vector3(45, 0, -340),
       new THREE.Vector3(85, 0, -455)
     ], 6);
 
-    // البحر الأحمر وخليج السويس
+    // البحر الأحمر وقناة السويس
     const redSea = new THREE.Mesh(
       new THREE.BoxGeometry(140, 1, 750),
       new THREE.MeshPhongMaterial({ color: 0x0369a1, shininess: 85 })
@@ -188,7 +168,6 @@
     redSea.rotation.y = 0.22;
     scene.add(redSea);
 
-    // قناة السويس
     const suezCanal = new THREE.Mesh(
       new THREE.BoxGeometry(10, 1, 240),
       new THREE.MeshPhongMaterial({ color: 0x0284c7 })
@@ -196,7 +175,7 @@
     suezCanal.position.set(175, 0.4, -330);
     scene.add(suezCanal);
 
-    // 5. إحداثيات المحافظات والمدن الرئيسية
+    // بيانات المحافظات
     const cities = {
       overview: { name: 'نظرة عامة على مصر', pos: [0, 0, 0], cam: [0, 520, 600] },
       alex:     { name: 'الإسكندرية (عروس البحر)', pos: [-155, 0, -445], cam: [-155, 75, -340], blocks: 5 },
@@ -207,7 +186,7 @@
       aswan:    { name: 'أسوان والسد العالي', pos: [-20, 0, 600], cam: [-20, 75, 690], blocks: 4 }
     };
 
-    // 6. رسم الطرق السريعة بين المحافظات
+    // الطرق السريعة بين المحافظات
     function buildHighway(points) {
       const curve = new THREE.CatmullRomCurve3(points);
       const geo = new THREE.TubeGeometry(curve, 80, 4.2, 4, false);
@@ -218,36 +197,12 @@
       scene.add(road);
     }
 
-    // طريق إسكندرية الصحراوي
-    buildHighway([
-      new THREE.Vector3(-155, 0, -445),
-      new THREE.Vector3(-110, 0, -330),
-      new THREE.Vector3(-35, 0, -210)
-    ]);
+    buildHighway([new THREE.Vector3(-155, 0, -445), new THREE.Vector3(-110, 0, -330), new THREE.Vector3(-35, 0, -210)]);
+    buildHighway([new THREE.Vector3(-155, 0, -445), new THREE.Vector3(-15, 0, -330), new THREE.Vector3(-10, 0, -210)]);
+    buildHighway([new THREE.Vector3(-10, 0, -210), new THREE.Vector3(85, 0, -215), new THREE.Vector3(175, 0, -220)]);
+    buildHighway([new THREE.Vector3(-10, 0, -210), new THREE.Vector3(-25, 0, 120), new THREE.Vector3(20, 0, 420), new THREE.Vector3(-20, 0, 600)]);
 
-    // الطريق الزراعي (إسكندرية -> طنطا -> القاهرة)
-    buildHighway([
-      new THREE.Vector3(-155, 0, -445),
-      new THREE.Vector3(-15, 0, -330),
-      new THREE.Vector3(-10, 0, -210)
-    ]);
-
-    // طريق القاهرة - السويس
-    buildHighway([
-      new THREE.Vector3(-10, 0, -210),
-      new THREE.Vector3(85, 0, -215),
-      new THREE.Vector3(175, 0, -220)
-    ]);
-
-    // طريق الصعيد الصحراوي والزراعي (القاهرة -> الأقصر -> أسوان)
-    buildHighway([
-      new THREE.Vector3(-10, 0, -210),
-      new THREE.Vector3(-25, 0, 120),
-      new THREE.Vector3(20, 0, 420),
-      new THREE.Vector3(-20, 0, 600)
-    ]);
-
-    // 7. توليد شوارع ومباني كل محافظة بتقنية InstancedMesh (سر الأداء الخارق بدون تهنيج)
+    // توليد الشوارع والعمارات بتقنية InstancedMesh للأداء الخارق
     const allBuildings = [];
     const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
 
@@ -258,7 +213,6 @@
       const spacing = 18;
       const citySize = grid * spacing;
 
-      // شبكة الشوارع الداخلية للمحافظة
       for (let i = -grid / 2; i <= grid / 2; i++) {
         const streetH = new THREE.Mesh(new THREE.BoxGeometry(citySize, 0.3, 3.2), roadMat);
         streetH.position.set(cx, 0.7, cz + i * spacing);
@@ -269,16 +223,12 @@
         scene.add(streetV);
       }
 
-      // تجميع بيانات العمارات جوه المربعات السكنية
       for (let x = -grid / 2; x < grid / 2; x++) {
         for (let z = -grid / 2; z < grid / 2; z++) {
-          // ترك مربع في النص كميدان عام
           if (x === 0 && z === 0) continue;
-
           const bx = cx + (x + 0.5) * spacing;
           const bz = cz + (z + 0.5) * spacing;
 
-          // 2 عمارة في كل مربع سكني
           for (let b = 0; b < 2; b++) {
             const offsetX = (b === 0 ? -3.5 : 3.5);
             const height = 8 + Math.random() * 18;
@@ -296,7 +246,6 @@
       }
     });
 
-    // رسم كل العمارات في مصر بأمر رسم واحد فقط (1 Draw Call)
     const bGeo = new THREE.BoxGeometry(1, 1, 1);
     const bMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     const instancedBuildings = new THREE.InstancedMesh(bGeo, bMat, allBuildings.length);
@@ -313,8 +262,7 @@
     });
     scene.add(instancedBuildings);
 
-    // 8. إضافة المعالم المصرية الشهيرة في أماكنها
-    // أهرامات الجيزة
+    // المعالم المصرية
     const pyrMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
     [
       { x: -55, z: -195, s: 18 },
@@ -327,7 +275,6 @@
       scene.add(pyr);
     });
 
-    // برج القاهرة
     const tower = new THREE.Mesh(
       new THREE.CylinderGeometry(1.8, 2.5, 42, 12),
       new THREE.MeshLambertMaterial({ color: 0xf1f5f9 })
@@ -335,7 +282,6 @@
     tower.position.set(-10, 21, -210);
     scene.add(tower);
 
-    // قلعة قايتباي في الإسكندرية
     const citadel = new THREE.Mesh(
       new THREE.BoxGeometry(14, 12, 14),
       new THREE.MeshLambertMaterial({ color: 0xfef3c7 })
@@ -343,7 +289,6 @@
     citadel.position.set(-155, 6, -455);
     scene.add(citadel);
 
-    // معبد الأقصر (أعمدة فرعونية)
     for (let i = -2; i <= 2; i++) {
       const col = new THREE.Mesh(
         new THREE.CylinderGeometry(1.2, 1.4, 14, 8),
@@ -353,7 +298,6 @@
       scene.add(col);
     }
 
-    // السد العالي في أسوان
     const dam = new THREE.Mesh(
       new THREE.BoxGeometry(36, 8, 10),
       new THREE.MeshLambertMaterial({ color: 0x64748b })
@@ -361,7 +305,6 @@
     dam.position.set(-20, 4, 625);
     scene.add(dam);
 
-    // 9. نظام الانتقال السلس بين المحافظات
     let targetCamPos = null;
     let targetLookAt = null;
 
@@ -376,13 +319,11 @@
       targetLookAt = new THREE.Vector3(...c.pos);
     };
 
-    // إلغاء الطيران التلقائي لو اللاعب لمس الشاشة
     controls.addEventListener('start', () => {
       targetCamPos = null;
       targetLookAt = null;
     });
 
-    // 10. حلقة التحديث (Animation Loop) + حساب الفريمات FPS
     let lastTime = performance.now();
     let frames = 0;
     const fpsEl = document.getElementById('fps');
@@ -402,7 +343,6 @@
       controls.update();
       renderer.render(scene, camera);
 
-      // تحديث عداد الفريمات كل ثانية
       frames++;
       const now = performance.now();
       if (now >= lastTime + 1000) {
