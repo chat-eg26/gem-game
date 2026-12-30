@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مملكة مصر - النسخة السريعة</title>
+  <title>مملكة مصر - النسخة السريعة والتصادم الذكي</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #1a140e; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
@@ -106,8 +105,8 @@
 
 <div id="loading-overlay">
   <div class="spinner"></div>
-  <div style="color:#ffd700; font-weight:bold; font-size:15px;">جاري تحسين أداء المدينة وتحميلها...</div>
-  <div style="color:#ccc; font-size:12px;">سيتم تسريع الخريطة لتعمل بسلاسة على الهاتف</div>
+  <div style="color:#ffd700; font-weight:bold; font-size:15px;">جاري بناء المدينة ومسح الجدران...</div>
+  <div style="color:#ccc; font-size:12px;">يتم الآن رسم خريطة التصادم السريعة لمنع اختراق المباني</div>
 </div>
 
 <div id="hud-top">
@@ -146,7 +145,7 @@
   <button class="round-btn" onclick="swingSword()">⚔️<br>ضرب</button>
 </div>
 
-<div id="touch-hint">اسحب إصبعك في أي مكان للحركة والدوران • وضع الأداء السريع مفعّل</div>
+<div id="touch-hint">اسحب إصبعك في أي مكان للحركة والدوران • وضع الأداء السريع ومنع اختراق البيوت مفعّل</div>
 <div id="toast"></div>
 
 <div class="modal-overlay" id="jail-modal">
@@ -182,7 +181,7 @@
   };
 
   let scene, camera, renderer, playerGroup, characterRig, leftLeg, rightLeg, leftArm, rightArmGroup, swordGroup, crownMesh, chariotGroup, w1, w2, guardGroup, defaultGround, gridHelper;
-  let buildingBoxes = []; // صناديق تصادم فائقة السرعة بدلاً من Raycasting
+  let wallGrid = new Set(); // خريطة الجدران السريعة (O(1) Lookup)
   let loadedMap = null;
 
   const rawCdnUrls = [
@@ -211,7 +210,6 @@
     scene.fog = new THREE.FogExp2(0xd9b382, 0.001);
 
     camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 1500);
-    // تعطيل الظلال وضبط دقة الرسم لسرعة فائقة على الهاتف
     renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(1);
@@ -354,11 +352,13 @@
         defaultGround.visible = false;
         gridHelper.visible = false;
 
-        buildFastCollisionBoxes();
-        resetPlayerPos();
-
-        loadingScreen.style.display = 'none';
-        showToast('⚡ تم تحميل المدينة بوضع السرعة الفائقة!');
+        // تأخير بسيط للسماح لشاشة التحميل بالظهور قبل مسح الجدران
+        setTimeout(() => {
+          buildFastCollisionBoxes();
+          resetPlayerPos();
+          loadingScreen.style.display = 'none';
+          showToast('⚡ تم تحميل المدينة وتفعيل منع اختراق المباني!');
+        }, 100);
       }, undefined, function(err) {
         console.error(err);
         loadingScreen.style.display = 'none';
@@ -371,36 +371,46 @@
     animate();
   }
 
-  // بناء صناديق تصادم خفيفة جداً للمباني بدلاً من Raycaster الثقيل
+  // مسح المدينة لمرة واحدة لتحديد أماكن الجدران والمباني في مصفوفة سريعة
   function buildFastCollisionBoxes() {
-    buildingBoxes = [];
+    wallGrid.clear();
     if (!loadedMap) return;
     loadedMap.updateMatrixWorld(true);
-    loadedMap.traverse(child => {
-      if (child.isMesh) {
-        const box = new THREE.Box3().setFromObject(child);
-        const size = box.getSize(new THREE.Vector3());
-        // اعتبار المجسم جداراً أو مبنى فقط إذا كان ارتفاعه أكبر من 1.2م وليس الأرضية المسطحة الكبيرة
-        if (size.y > 1.2 && size.x < 120 && size.z < 120) {
-          // تقليص صندوق التصادم قليلاً لعدم عرقلة اللاعب في الشوارع الضيقة
-          box.min.x += 0.25; box.max.x -= 0.25;
-          box.min.z += 0.25; box.max.z -= 0.25;
-          buildingBoxes.push(box);
+
+    const tempRay = new THREE.Raycaster();
+    const downDir = new THREE.Vector3(0, -1, 0);
+    const meshes = [];
+    loadedMap.traverse(c => { if (c.isMesh) meshes.push(c); });
+
+    const box = new THREE.Box3().setFromObject(loadedMap);
+    const step = 1.0;
+
+    for (let x = Math.floor(box.min.x); x <= Math.ceil(box.max.x); x += step) {
+      for (let z = Math.floor(box.min.z); z <= Math.ceil(box.max.z); z += step) {
+        tempRay.set(new THREE.Vector3(x, box.max.y + 5, z), downDir);
+        const hits = tempRay.intersectObjects(meshes, false);
+        if (hits.length > 0) {
+          const hitY = hits[0].point.y;
+          if (hitY > state.groundLevel + 0.7) {
+            wallGrid.add(`${Math.round(x)},${Math.round(z)}`);
+          }
         }
       }
-    });
+    }
   }
 
   function canMoveToFast(nextPos) {
-    const r = state.inVehicle ? 0.9 : 0.45;
-    const pY = nextPos.y + 0.5;
-    for (let i = 0; i < buildingBoxes.length; i++) {
-      const b = buildingBoxes[i];
-      if (pY >= b.min.y && pY <= b.max.y) {
-        if (nextPos.x + r > b.min.x && nextPos.x - r < b.max.x &&
-            nextPos.z + r > b.min.z && nextPos.z - r < b.max.z) {
-          return false;
-        }
+    const r = state.inVehicle ? 0.8 : 0.4;
+    const checks = [
+      [nextPos.x, nextPos.z],
+      [nextPos.x + r, nextPos.z],
+      [nextPos.x - r, nextPos.z],
+      [nextPos.x, nextPos.z + r],
+      [nextPos.x, nextPos.z - r]
+    ];
+    for (let [cx, cz] of checks) {
+      if (wallGrid.has(`${Math.round(cx)},${Math.round(cz)}`)) {
+        return false;
       }
     }
     return true;
@@ -411,6 +421,7 @@
     p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
   }
 
+  let scaleTimer;
   function updateMapTransform() {
     const mult = parseFloat(document.getElementById('map-scale').value);
     document.getElementById('scale-val').innerText = mult.toFixed(2);
@@ -422,7 +433,8 @@
       loadedMap.position.x -= center.x;
       loadedMap.position.z -= center.z;
       loadedMap.position.y = -box.min.y;
-      buildFastCollisionBoxes();
+      clearTimeout(scaleTimer);
+      scaleTimer = setTimeout(() => { buildFastCollisionBoxes(); }, 400);
     }
   }
 
@@ -431,6 +443,8 @@
     document.getElementById('y-val').innerText = yVal;
     state.groundLevel = yVal;
     playerGroup.position.y = yVal;
+    clearTimeout(scaleTimer);
+    scaleTimer = setTimeout(() => { buildFastCollisionBoxes(); }, 400);
   }
 
   function updateSpeed() {
@@ -440,9 +454,25 @@
   }
 
   function resetPlayerPos() {
-    playerGroup.position.set(0, state.groundLevel, 0);
+    // البحث عن أقرب نقطة شارع فارغة (ليست مبنى) في مركز المدينة لإنزال اللاعب فيها
+    let spawnX = 0, spawnZ = 0;
+    if (wallGrid.has("0,0")) {
+      for (let r = 1; r < 30; r++) {
+        let found = false;
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dz = -r; dz <= r; dz++) {
+            if (!wallGrid.has(`${dx},${dz}`)) {
+              spawnX = dx; spawnZ = dz; found = true; break;
+            }
+          }
+          if (found) break;
+        }
+        if (found) break;
+      }
+    }
+    playerGroup.position.set(spawnX, state.groundLevel, spawnZ);
     state.velocityY = 0;
-    showToast('📍 تم وضع اللاعب في مركز المدينة');
+    showToast('📍 تم وضع اللاعب في شارع بالمدينة');
   }
 
   function jumpPlayer() {
@@ -622,7 +652,6 @@
         } else { w1.rotation.x += 0.2; w2.rotation.x += 0.2; }
       } else { leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0; }
 
-      // فيزياء القفز الخفيفة والسريعة
       if (!state.isGrounded) {
         state.velocityY -= 0.02;
         playerGroup.position.y += state.velocityY;
