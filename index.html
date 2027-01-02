@@ -2,340 +2,309 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مولد المدن ثلاثي الأبعاد - 3D Modular City Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مولد المدن ثلاثي الأبعاد</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; overflow: hidden; background: #12161f; color: #fff; display: flex; height: 100vh; }
+    body { margin: 0; overflow: hidden; background: #12161f; color: #fff; height: 100vh; width: 100vw; }
+    #toggleBtn {
+      position: fixed; top: 12px; right: 12px; z-index: 20;
+      background: #3182ce; color: #fff; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: bold; font-size: 13px; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
     #sidebar {
-      width: 320px; background: #1a202c; padding: 16px; display: flex; flex-direction: column;
-      gap: 12px; border-left: 1px solid #2d3748; overflow-y: auto; z-index: 10;
+      position: fixed; top: 0; right: 0; width: 290px; max-width: 85vw; height: 100vh;
+      background: rgba(26, 32, 44, 0.96); padding: 55px 14px 16px 14px; display: flex; flex-direction: column;
+      gap: 10px; border-left: 1px solid #2d3748; overflow-y: auto; z-index: 15; transition: transform 0.3s ease;
     }
-    h2 { margin: 0 0 4px 0; font-size: 18px; color: #63b3ed; }
-    p { margin: 0; font-size: 12px; color: #a0aec0; line-height: 1.5; }
-    .card { background: #2d3748; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
-    label { font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; }
-    input[type="file"] { font-size: 12px; color: #cbd5e0; }
+    #sidebar.hidden { transform: translateX(100%); }
+    h2 { margin: 0; font-size: 16px; color: #63b3ed; }
+    .card { background: #2d3748; padding: 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; }
+    input[type="file"] { font-size: 11px; color: #cbd5e0; }
     input[type="range"] { width: 100%; accent-color: #4299e1; }
-    button {
+    button.action {
       background: #3182ce; color: #fff; border: none; padding: 10px; border-radius: 6px;
-      font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px;
+      font-weight: bold; cursor: pointer; font-size: 13px;
     }
-    button:hover { background: #2b6cb0; }
     button.green { background: #38a169; }
-    button.green:hover { background: #2f855a; }
     #parts-list {
-      max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-      background: #171923; padding: 8px; border-radius: 6px;
+      max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      background: #171923; padding: 6px; border-radius: 6px;
     }
     .part-item {
-      display: flex; align-items: center; justify-content: space-between; font-size: 12px;
-      background: #2d3748; padding: 6px 8px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 11px;
+      background: #2d3748; padding: 5px 6px; border-radius: 4px;
     }
-    .part-item select {
-      background: #1a202c; color: #fff; border: 1px solid #4a5568; border-radius: 4px; padding: 2px 4px; font-size: 11px;
-    }
-    #canvas-container { flex: 1; position: relative; }
+    .part-item select { background: #1a202c; color: #fff; border: 1px solid #4a5568; border-radius: 4px; font-size: 11px; }
+    #canvas-container { width: 100vw; height: 100vh; position: relative; }
     #stats {
-      position: absolute; top: 12px; left: 12px; background: rgba(26, 32, 44, 0.85);
-      padding: 8px 12px; border-radius: 6px; font-size: 12px; pointer-events: none;
+      position: fixed; bottom: 12px; left: 12px; background: rgba(26, 32, 44, 0.85);
+      padding: 6px 10px; border-radius: 6px; font-size: 11px; pointer-events: none; z-index: 10;
     }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",,
-        "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
-
 </head>
 <body>
 
-  <div id="sidebar">
-    <div>
-      <h2>🏙️ مولد المدن التلقائي</h2>
-      <p>ارفع ملف GLB المجمّع (مثل CCity Building Set 1) وسيقوم الكود بفصل القطع وبناء مدينة كاملة.</p>
-    </div>
+  <button id="toggleBtn">☰ القائمة / إخفاء</button>
 
+  <div id="sidebar">
+    <h2>🏙️ مولد المدن التلقائي</h2>
     <div class="card">
-      <label>1. رفع ملف المجسمات (.glb / .gltf)</label>
+      <label>1. رفع ملف المجسمات (.glb)</label>
       <input type="file" id="glbInput" accept=".glb,.gltf" />
     </div>
 
     <div class="card">
-      <label>حجم المدينة (شبكة): <span id="gridVal">12x12</span></label>
+      <label>حجم المدينة: <span id="gridVal">12x12</span></label>
       <input type="range" id="gridSize" min="6" max="30" step="2" value="12" />
-
-      <label>تباعد القطع (حجم البلوك): <span id="spacingVal">4.0</span></label>
+      <label>تباعد القطع: <span id="spacingVal">4.0</span></label>
       <input type="range" id="spacing" min="1" max="20" step="0.5" value="4.0" />
-
       <label>كثافة المباني: <span id="densityVal">80%</span></label>
       <input type="range" id="density" min="20" max="100" step="5" value="80" />
     </div>
 
     <div class="card">
       <label>2. القطع المستخرجة (<span id="partsCount">افتراضي</span>)</label>
-      <p>حدد نوع كل قطعة (مبنى، شارع، أو تجاهل):</p>
-      <div id="parts-list">
-        <div style="color:#a0aec0; font-size:11px; text-align:center;">ارفع ملف GLB لعرض القطع وفصلها</div>
-      </div>
+      <div id="parts-list"></div>
     </div>
 
-    <button id="generateBtn">🔄 توليد مدينة جديدة</button>
-    <button id="exportBtn" class="green">💾 تصدير المدينة كملف GLB</button>
+    <button id="generateBtn" class="action">🔄 توليد مدينة جديدة</button>
+    <button id="exportBtn" class="action green">💾 تصدير كملف GLB</button>
   </div>
 
   <div id="canvas-container">
-    <div id="stats">المثلثات الظاهرة: <span id="triCount">0</span> | المبانى: <span id="bldCount">0</span></div>
+    <div id="stats">المثلثات: <span id="triCount">0</span> | المبانى: <span id="bldCount">0</span></div>
   </div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+  <script>
+    (async function() {
+      const host = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.160.0'].join('/');
+      const THREE = await import(host + '/build/three.module.js');
+      const { OrbitControls } = await import(host + '/examples/jsm/controls/OrbitControls.js');
+      const { GLTFLoader } = await import(host + '/examples/jsm/loaders/GLTFLoader.js');
+      const { GLTFExporter } = await import(host + '/examples/jsm/exporters/GLTFExporter.js');
 
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1a202c);
-    scene.fog = new THREE.FogExp2(0x1a202c, 0.008);
-
-    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
-    camera.position.set(35, 35, 35);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-
-    // إضاءة
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(50, 80, 40);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
-
-    // مجموعة المدينة
-    let cityGroup = new THREE.Group();
-    scene.add(cityGroup);
-
-    // تخزين القطع المستخرجة
-    let extractedParts = []; // { name, mesh, type: 'building' | 'road' | 'ignore' }
-
-    // إنشاء قطع افتراضية للتجربة الفورية
-    function createDefaultParts() {
-      extractedParts = [];
-      const colors = [0x4299e1, 0xed8936, 0x48bb78, 0xecc94b, 0x9f7aea];
-      for (let i = 0; i < 4; i++) {
-        const h = 1.5 + i * 1.2;
-        const geo = new THREE.BoxGeometry(2.6, h, 2.6);
-        geo.translate(0, h / 2, 0);
-        const mat = new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.6 });
-        const mesh = new THREE.Mesh(geo, mat);
-        extractedParts.push({ name: `مبنى افتراضي ${i + 1}`, mesh, type: 'building' });
-      }
-      const roadGeo = new THREE.PlaneGeometry(3.8, 3.8);
-      roadGeo.rotateX(-Math.PI / 2);
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x2d3748, roughness: 0.9 });
-      const roadMesh = new THREE.Mesh(roadGeo, roadMat);
-      extractedParts.push({ name: 'شارع افتراضي', mesh: roadMesh, type: 'road' });
-    }
-
-    // تحديث قائمة القطع في الواجهة
-    function renderPartsUI() {
-      const list = document.getElementById('parts-list');
-      document.getElementById('partsCount').textContent = extractedParts.length;
-      list.innerHTML = '';
-      extractedParts.forEach((part, idx) => {
-        const div = document.createElement('div');
-        div.className = 'part-item';
-        div.innerHTML = `
-          <span title="${part.name}">${part.name.slice(0, 16)}</span>
-          <select data-idx="${idx}">
-            <option value="building" ${part.type === 'building' ? 'selected' : ''}>🏢 مبنى</option>
-            <option value="road" ${part.type === 'road' ? 'selected' : ''}>🛣️ شارع</option>
-            <option value="ignore" ${part.type === 'ignore' ? 'selected' : ''}>❌ تجاهل</option>
-          </select>
-        `;
-        div.querySelector('select').addEventListener('change', (e) => {
-          extractedParts[idx].type = e.target.value;
-          generateCity();
-        });
-        list.appendChild(div);
+      document.getElementById('toggleBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('hidden');
       });
-    }
 
-    // رفع وفصل ملف GLB
-    document.getElementById('glbInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const loader = new GLTFLoader();
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a202c);
+      scene.fog = new THREE.FogExp2(0x1a202c, 0.008);
 
-      loader.load(url, (gltf) => {
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(30, 30, 30);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      dirLight.position.set(50, 80, 40);
+      scene.add(dirLight);
+
+      let cityGroup = new THREE.Group();
+      scene.add(cityGroup);
+      let extractedParts = [];
+
+      function createDefaultParts() {
         extractedParts = [];
-        const root = gltf.scene;
-        root.updateMatrixWorld(true);
-
-        // جمع العناصر المنفصلة (المجموعات المباشرة أو المجسمات المستقلة)
-        const candidates = root.children.length > 1 ? root.children : [];
-        if (candidates.length === 0) {
-          root.traverse((child) => {
-            if (child.isMesh) candidates.push(child);
-          });
+        const colors = [0x4299e1, 0xed8936, 0x48bb78, 0xecc94b, 0x9f7aea];
+        for (let i = 0; i < 4; i++) {
+          const h = 1.5 + i * 1.2;
+          const geo = new THREE.BoxGeometry(2.6, h, 2.6);
+          geo.translate(0, h / 2, 0);
+          const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colors[i] }));
+          extractedParts.push({ name: `مبنى افتراضي ${i + 1}`, mesh, type: 'building' });
         }
+        const roadGeo = new THREE.PlaneGeometry(3.8, 3.8);
+        roadGeo.rotateX(-Math.PI / 2);
+        const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: 0x2d3748 }));
+        extractedParts.push({ name: 'شارع افتراضي', mesh: roadMesh, type: 'road' });
+      }
 
-        candidates.forEach((obj, index) => {
-          const clone = obj.clone();
-          // حساب صندوق الإحاطة لتصفير المركز وجعل القاعدة على الأرض Y=0
-          const box = new THREE.Box3().setFromObject(clone);
-          const size = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          box.getSize(size);
-          box.getCenter(center);
-
-          if (size.x === 0 && size.y === 0 && size.z === 0) return;
-
-          // توحيد الحجم ليتناسب مع الشبكة وتصفير الإحداثيات
-          const maxHoriz = Math.max(size.x, size.z) || 1;
-          const normalizeScale = 3.2 / maxHoriz;
-
-          const wrapper = new THREE.Group();
-          clone.position.set(-center.x, -box.min.y, -center.z);
-          wrapper.add(clone);
-          wrapper.scale.setScalar(normalizeScale);
-
-          // تخمين ذكي: إذا كان الارتفاع صغيراً جداً مقارنة بالعرض فهو غالباً شارع أو أرضية
-          const isFlat = (size.y / maxHoriz) < 0.25;
-          const nameLower = (obj.name || '').toLowerCase();
-          const isRoadName = nameLower.includes('road') || nameLower.includes('street') || nameLower.includes('ground');
-
-          extractedParts.push({
-            name: obj.name || `قطعة_${index + 1}`,
-            mesh: wrapper,
-            type: (isFlat || isRoadName) ? 'road' : 'building'
+      function renderPartsUI() {
+        const list = document.getElementById('parts-list');
+        document.getElementById('partsCount').textContent = extractedParts.length;
+        list.innerHTML = '';
+        extractedParts.forEach((part, idx) => {
+          const div = document.createElement('div');
+          div.className = 'part-item';
+          div.innerHTML = `
+            <span>${part.name.slice(0, 15)}</span>
+            <select data-idx="${idx}">
+              <option value="building" ${part.type === 'building' ? 'selected' : ''}>🏢 مبنى</option>
+              <option value="road" ${part.type === 'road' ? 'selected' : ''}>🛣️ شارع</option>
+              <option value="ignore" ${part.type === 'ignore' ? 'selected' : ''}>❌ تجاهل</option>
+            </select>
+          `;
+          div.querySelector('select').addEventListener('change', (e) => {
+            extractedParts[idx].type = e.target.value;
+            generateCity();
           });
+          list.appendChild(div);
         });
+      }
 
-        renderPartsUI();
-        generateCity();
-        URL.revokeObjectURL(url);
+      document.getElementById('glbInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        document.getElementById('partsCount').textContent = 'جاري التحميل...';
+        const url = URL.createObjectURL(file);
+        const loader = new GLTFLoader();
+
+        loader.load(url, (gltf) => {
+          extractedParts = [];
+          const root = gltf.scene;
+          root.updateMatrixWorld(true);
+
+          let containerNode = root;
+          while (containerNode.children.length === 1 && !containerNode.children[0].isMesh) {
+            containerNode = containerNode.children[0];
+          }
+
+          const candidates = containerNode.children.length > 1 ? containerNode.children : [];
+          if (candidates.length === 0) {
+            root.traverse((child) => { if (child.isMesh) candidates.push(child); });
+          }
+
+          candidates.forEach((obj, index) => {
+            const clone = obj.clone();
+            clone.position.set(0, 0, 0);
+            clone.updateMatrixWorld(true);
+
+            const box = new THREE.Box3().setFromObject(clone);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+
+            if (size.x < 0.001 && size.y < 0.001 && size.z < 0.001) return;
+
+            const maxHoriz = Math.max(size.x, size.z) || 1;
+            const normalizeScale = 3.2 / maxHoriz;
+
+            const wrapper = new THREE.Group();
+            clone.position.set(-center.x, -box.min.y, -center.z);
+            wrapper.add(clone);
+            wrapper.scale.setScalar(normalizeScale);
+
+            const isFlat = (size.y / maxHoriz) < 0.25;
+            const nameLower = (obj.name || '').toLowerCase();
+            const isRoadName = nameLower.includes('road') || nameLower.includes('street') || nameLower.includes('ground');
+
+            extractedParts.push({
+              name: obj.name || `قطعة_${index + 1}`,
+              mesh: wrapper,
+              type: (isFlat || isRoadName) ? 'road' : 'building'
+            });
+          });
+
+          if (extractedParts.length === 0) createDefaultParts();
+          renderPartsUI();
+          generateCity();
+          document.getElementById('sidebar').classList.add('hidden');
+          URL.revokeObjectURL(url);
+        }, undefined, (err) => {
+          alert('خطأ في قراءة الملف: ' + err.message);
+        });
       });
-    });
 
-    // توليد المدينة
-    function generateCity() {
-      scene.remove(cityGroup);
-      cityGroup = new THREE.Group();
+      function generateCity() {
+        scene.remove(cityGroup);
+        cityGroup = new THREE.Group();
 
-      const gridSize = parseInt(document.getElementById('gridSize').value);
-      const spacing = parseFloat(document.getElementById('spacing').value);
-      const density = parseInt(document.getElementById('density').value) / 100;
+        const gridSize = parseInt(document.getElementById('gridSize').value);
+        const spacing = parseFloat(document.getElementById('spacing').value);
+        const density = parseInt(document.getElementById('density').value) / 100;
 
-      const buildings = extractedParts.filter(p => p.type === 'building');
-      const roads = extractedParts.filter(p => p.type === 'road');
+        const buildings = extractedParts.filter(p => p.type === 'building');
+        const roads = extractedParts.filter(p => p.type === 'road');
 
-      // أرضية أساسية للمدينة
-      const totalSize = gridSize * spacing;
-      const baseGeo = new THREE.PlaneGeometry(totalSize + spacing, totalSize + spacing);
-      baseGeo.rotateX(-Math.PI / 2);
-      const baseMat = new THREE.MeshStandardMaterial({ color: 0x171923 });
-      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-      baseMesh.position.y = -0.02;
-      cityGroup.add(baseMesh);
+        const totalSize = gridSize * spacing;
+        const baseGeo = new THREE.PlaneGeometry(totalSize + spacing, totalSize + spacing);
+        baseGeo.rotateX(-Math.PI / 2);
+        const baseMesh = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0x171923 }));
+        baseMesh.position.y = -0.02;
+        cityGroup.add(baseMesh);
 
-      let bldCount = 0;
-      const offset = (gridSize * spacing) / 2 - spacing / 2;
+        let bldCount = 0;
+        const offset = (gridSize * spacing) / 2 - spacing / 2;
 
-      for (let x = 0; x < gridSize; x++) {
-        for (let z = 0; z < gridSize; z++) {
-          const posX = x * spacing - offset;
-          const posZ = z * spacing - offset;
+        for (let x = 0; x < gridSize; x++) {
+          for (let z = 0; z < gridSize; z++) {
+            const posX = x * spacing - offset;
+            const posZ = z * spacing - offset;
+            const isRoadCell = (x % 3 === 0 || z % 3 === 0);
 
-          // كل ثالث صف وعمود يكون شارعاً
-          const isRoadCell = (x % 3 === 0 || z % 3 === 0);
-
-          if (isRoadCell) {
-            if (roads.length > 0) {
-              const rTemplate = roads[Math.floor(Math.random() * roads.length)].mesh;
-              const roadClone = rTemplate.clone();
+            if (isRoadCell && roads.length > 0) {
+              const roadClone = roads[Math.floor(Math.random() * roads.length)].mesh.clone();
               roadClone.position.set(posX, 0, posZ);
               roadClone.rotation.y = (Math.floor(Math.random() * 4) * Math.PI) / 2;
               cityGroup.add(roadClone);
+            } else if (!isRoadCell && buildings.length > 0 && Math.random() < density) {
+              const bldClone = buildings[Math.floor(Math.random() * buildings.length)].mesh.clone();
+              bldClone.position.set(posX, 0, posZ);
+              bldClone.rotation.y = (Math.floor(Math.random() * 4) * Math.PI) / 2;
+              bldClone.scale.y *= (0.85 + Math.random() * 0.45);
+              cityGroup.add(bldClone);
+              bldCount++;
             }
-          } else if (buildings.length > 0 && Math.random() < density) {
-            const bTemplate = buildings[Math.floor(Math.random() * buildings.length)].mesh;
-            const bldClone = bTemplate.clone();
-            bldClone.position.set(posX, 0, posZ);
-            bldClone.rotation.y = (Math.floor(Math.random() * 4) * Math.PI) / 2;
-            // تنويع طفيف في الارتفاع
-            bldClone.scale.y *= (0.85 + Math.random() * 0.45);
-            cityGroup.add(bldClone);
-            bldCount++;
           }
         }
+
+        scene.add(cityGroup);
+        document.getElementById('bldCount').textContent = bldCount;
+        setTimeout(() => {
+          document.getElementById('triCount').textContent = renderer.info.render.triangles.toLocaleString();
+        }, 50);
       }
 
-      scene.add(cityGroup);
-      document.getElementById('bldCount').textContent = bldCount;
-      setTimeout(() => {
-        document.getElementById('triCount').textContent = renderer.info.render.triangles.toLocaleString();
-      }, 50);
-    }
-
-    // تصدير المدينة كملف GLB
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const exporter = new GLTFExporter();
-      exporter.parse(
-        cityGroup,
-        (result) => {
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const exporter = new GLTFExporter();
+        exporter.parse(cityGroup, (result) => {
           const blob = new Blob([result], { type: 'application/octet-stream' });
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
           link.download = 'my-generated-city.glb';
           link.click();
-        },
-        (err) => alert('حدث خطأ أثناء التصدير: ' + err),
-        { binary: true }
-      );
-    });
-
-    // أحداث أشرطة التمرير
-    ['gridSize', 'spacing', 'density'].forEach(id => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        if (id === 'gridSize') document.getElementById('gridVal').textContent = `${e.target.value}x${e.target.value}`;
-        if (id === 'spacing') document.getElementById('spacingVal').textContent = e.target.value;
-        if (id === 'density') document.getElementById('densityVal').textContent = `${e.target.value}%`;
-        generateCity();
+        }, (err) => alert('خطأ في التصدير: ' + err), { binary: true });
       });
-    });
 
-    document.getElementById('generateBtn').addEventListener('click', generateCity);
+      ['gridSize', 'spacing', 'density'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          if (id === 'gridSize') document.getElementById('gridVal').textContent = `${e.target.value}x${e.target.value}`;
+          if (id === 'spacing') document.getElementById('spacingVal').textContent = e.target.value;
+          if (id === 'density') document.getElementById('densityVal').textContent = `${e.target.value}%`;
+          generateCity();
+        });
+      });
 
-    window.addEventListener('resize', () => {
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
+      document.getElementById('generateBtn').addEventListener('click', generateCity);
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
 
-    createDefaultParts();
-    renderPartsUI();
-    generateCity();
+      createDefaultParts();
+      renderPartsUI();
+      generateCity();
 
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    }
-    animate();
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
   </script>
 </body>
 </html>
