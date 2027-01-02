@@ -8,16 +8,15 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; overflow: hidden; background: #12161f; color: #fff; height: 100vh; width: 100vw; }
     #toggleBtn {
-      position: fixed; top: 12px; right: 12px; z-index: 20;
+      position: fixed; top: 12px; right: 12px; z-index: 30;
       background: #3182ce; color: #fff; border: none; padding: 10px 14px;
       border-radius: 8px; font-weight: bold; font-size: 13px; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
     #sidebar {
       position: fixed; top: 0; right: 0; width: 290px; max-width: 85vw; height: 100vh;
       background: rgba(26, 32, 44, 0.96); padding: 55px 14px 16px 14px; display: flex; flex-direction: column;
-      gap: 10px; border-left: 1px solid #2d3748; overflow-y: auto; z-index: 15; transition: transform 0.3s ease;
+      gap: 10px; border-left: 1px solid #2d3748; overflow-y: auto; z-index: 20;
     }
-    #sidebar.hidden { transform: translateX(100%); }
     h2 { margin: 0; font-size: 16px; color: #63b3ed; }
     .card { background: #2d3748; padding: 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
     label { font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; }
@@ -29,7 +28,7 @@
     }
     button.green { background: #38a169; }
     #parts-list {
-      max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
       background: #171923; padding: 6px; border-radius: 6px;
     }
     .part-item {
@@ -37,16 +36,16 @@
       background: #2d3748; padding: 5px 6px; border-radius: 4px;
     }
     .part-item select { background: #1a202c; color: #fff; border: 1px solid #4a5568; border-radius: 4px; font-size: 11px; }
-    #canvas-container { width: 100vw; height: 100vh; position: relative; }
+    #canvas-container { width: 100vw; height: 100vh; position: relative; touch-action: none; }
     #stats {
-      position: fixed; bottom: 12px; left: 12px; background: rgba(26, 32, 44, 0.85);
-      padding: 6px 10px; border-radius: 6px; font-size: 11px; pointer-events: none; z-index: 10;
+      position: fixed; bottom: 12px; left: 12px; background: rgba(26, 32, 44, 0.9);
+      padding: 6px 10px; border-radius: 6px; font-size: 11px; z-index: 15;
     }
   </style>
 </head>
 <body>
 
-  <button id="toggleBtn">☰ القائمة / إخفاء</button>
+  <button id="toggleBtn">☰ إخفاء / إظهار القائمة</button>
 
   <div id="sidebar">
     <h2>🏙️ مولد المدن التلقائي</h2>
@@ -74,21 +73,43 @@
   </div>
 
   <div id="canvas-container">
-    <div id="stats">المثلثات: <span id="triCount">0</span> | المبانى: <span id="bldCount">0</span></div>
+    <div id="stats">الحالة: <span id="statusText">جاري تحميل المحرك...</span> | المباني: <span id="bldCount">0</span></div>
   </div>
 
   <script>
-    (async function() {
-      const host = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.160.0'].join('/');
-      const THREE = await import(host + '/build/three.module.js');
-      const { OrbitControls } = await import(host + '/examples/jsm/controls/OrbitControls.js');
-      const { GLTFLoader } = await import(host + '/examples/jsm/loaders/GLTFLoader.js');
-      const { GLTFExporter } = await import(host + '/examples/jsm/exporters/GLTFExporter.js');
+    // 1. زر القائمة يعمل فوراً
+    document.getElementById('toggleBtn').addEventListener('click', function() {
+      const sb = document.getElementById('sidebar');
+      sb.style.display = (sb.style.display === 'none') ? 'flex' : 'none';
+    });
 
-      document.getElementById('toggleBtn').addEventListener('click', () => {
-        document.getElementById('sidebar').classList.toggle('hidden');
-      });
+    // 2. حقن المكتبات برمجياً بالترتيب بدون روابط قابلة للاختصار
+    (function loadLibraries() {
+      const base = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.128.0'].join('/');
+      const scripts = [
+        base + '/build/three.min.js',
+        base + '/examples/js/controls/OrbitControls.js',
+        base + '/examples/js/loaders/GLTFLoader.js',
+        base + '/examples/js/exporters/GLTFExporter.js'
+      ];
 
+      function loadNext(index) {
+        if (index >= scripts.length) {
+          initApp();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = scripts[index];
+        s.onload = function() { loadNext(index + 1); };
+        s.onerror = function() {
+          document.getElementById('statusText').textContent = 'فشل تحميل ملف رقم ' + (index + 1);
+        };
+        document.head.appendChild(s);
+      }
+      loadNext(0);
+    })();
+
+    function initApp() {
       const container = document.getElementById('canvas-container');
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x1a202c);
@@ -102,11 +123,11 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       container.appendChild(renderer.domElement);
 
-      const controls = new OrbitControls(camera, renderer.domElement);
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
       dirLight.position.set(50, 80, 40);
       scene.add(dirLight);
 
@@ -122,7 +143,7 @@
           const geo = new THREE.BoxGeometry(2.6, h, 2.6);
           geo.translate(0, h / 2, 0);
           const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colors[i] }));
-          extractedParts.push({ name: `مبنى افتراضي ${i + 1}`, mesh, type: 'building' });
+          extractedParts.push({ name: 'مبنى افتراضي ' + (i + 1), mesh: mesh, type: 'building' });
         }
         const roadGeo = new THREE.PlaneGeometry(3.8, 3.8);
         roadGeo.rotateX(-Math.PI / 2);
@@ -134,18 +155,16 @@
         const list = document.getElementById('parts-list');
         document.getElementById('partsCount').textContent = extractedParts.length;
         list.innerHTML = '';
-        extractedParts.forEach((part, idx) => {
+        extractedParts.forEach(function(part, idx) {
           const div = document.createElement('div');
           div.className = 'part-item';
-          div.innerHTML = `
-            <span>${part.name.slice(0, 15)}</span>
-            <select data-idx="${idx}">
-              <option value="building" ${part.type === 'building' ? 'selected' : ''}>🏢 مبنى</option>
-              <option value="road" ${part.type === 'road' ? 'selected' : ''}>🛣️ شارع</option>
-              <option value="ignore" ${part.type === 'ignore' ? 'selected' : ''}>❌ تجاهل</option>
-            </select>
-          `;
-          div.querySelector('select').addEventListener('change', (e) => {
+          div.innerHTML = '<span>' + part.name.slice(0, 15) + '</span>' +
+            '<select data-idx="' + idx + '">' +
+            '<option value="building"' + (part.type === 'building' ? ' selected' : '') + '>🏢 مبنى</option>' +
+            '<option value="road"' + (part.type === 'road' ? ' selected' : '') + '>🛣️ شارع</option>' +
+            '<option value="ignore"' + (part.type === 'ignore' ? ' selected' : '') + '>❌ تجاهل</option>' +
+            '</select>';
+          div.querySelector('select').addEventListener('change', function(e) {
             extractedParts[idx].type = e.target.value;
             generateCity();
           });
@@ -153,14 +172,14 @@
         });
       }
 
-      document.getElementById('glbInput').addEventListener('change', (e) => {
+      document.getElementById('glbInput').addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (!file) return;
-        document.getElementById('partsCount').textContent = 'جاري التحميل...';
+        document.getElementById('statusText').textContent = 'جاري فك الملف...';
         const url = URL.createObjectURL(file);
-        const loader = new GLTFLoader();
+        const loader = new THREE.GLTFLoader();
 
-        loader.load(url, (gltf) => {
+        loader.load(url, function(gltf) {
           extractedParts = [];
           const root = gltf.scene;
           root.updateMatrixWorld(true);
@@ -172,10 +191,10 @@
 
           const candidates = containerNode.children.length > 1 ? containerNode.children : [];
           if (candidates.length === 0) {
-            root.traverse((child) => { if (child.isMesh) candidates.push(child); });
+            root.traverse(function(child) { if (child.isMesh) candidates.push(child); });
           }
 
-          candidates.forEach((obj, index) => {
+          candidates.forEach(function(obj, index) {
             const clone = obj.clone();
             clone.position.set(0, 0, 0);
             clone.updateMatrixWorld(true);
@@ -201,7 +220,7 @@
             const isRoadName = nameLower.includes('road') || nameLower.includes('street') || nameLower.includes('ground');
 
             extractedParts.push({
-              name: obj.name || `قطعة_${index + 1}`,
+              name: obj.name || ('قطعة_' + (index + 1)),
               mesh: wrapper,
               type: (isFlat || isRoadName) ? 'road' : 'building'
             });
@@ -210,10 +229,12 @@
           if (extractedParts.length === 0) createDefaultParts();
           renderPartsUI();
           generateCity();
-          document.getElementById('sidebar').classList.add('hidden');
+          document.getElementById('sidebar').style.display = 'none';
+          document.getElementById('statusText').textContent = 'تم تحميل ' + extractedParts.length + ' قطعة';
           URL.revokeObjectURL(url);
-        }, undefined, (err) => {
+        }, undefined, function(err) {
           alert('خطأ في قراءة الملف: ' + err.message);
+          document.getElementById('statusText').textContent = 'خطأ في الملف';
         });
       });
 
@@ -225,8 +246,8 @@
         const spacing = parseFloat(document.getElementById('spacing').value);
         const density = parseInt(document.getElementById('density').value) / 100;
 
-        const buildings = extractedParts.filter(p => p.type === 'building');
-        const roads = extractedParts.filter(p => p.type === 'road');
+        const buildings = extractedParts.filter(function(p) { return p.type === 'building'; });
+        const roads = extractedParts.filter(function(p) { return p.type === 'road'; });
 
         const totalSize = gridSize * spacing;
         const baseGeo = new THREE.PlaneGeometry(totalSize + spacing, totalSize + spacing);
@@ -262,33 +283,31 @@
 
         scene.add(cityGroup);
         document.getElementById('bldCount').textContent = bldCount;
-        setTimeout(() => {
-          document.getElementById('triCount').textContent = renderer.info.render.triangles.toLocaleString();
-        }, 50);
+        document.getElementById('statusText').textContent = 'جاهز';
       }
 
-      document.getElementById('exportBtn').addEventListener('click', () => {
-        const exporter = new GLTFExporter();
-        exporter.parse(cityGroup, (result) => {
+      document.getElementById('exportBtn').addEventListener('click', function() {
+        const exporter = new THREE.GLTFExporter();
+        exporter.parse(cityGroup, function(result) {
           const blob = new Blob([result], { type: 'application/octet-stream' });
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
           link.download = 'my-generated-city.glb';
           link.click();
-        }, (err) => alert('خطأ في التصدير: ' + err), { binary: true });
+        }, { binary: true });
       });
 
-      ['gridSize', 'spacing', 'density'].forEach(id => {
-        document.getElementById(id).addEventListener('input', (e) => {
-          if (id === 'gridSize') document.getElementById('gridVal').textContent = `${e.target.value}x${e.target.value}`;
+      ['gridSize', 'spacing', 'density'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', function(e) {
+          if (id === 'gridSize') document.getElementById('gridVal').textContent = e.target.value + 'x' + e.target.value;
           if (id === 'spacing') document.getElementById('spacingVal').textContent = e.target.value;
-          if (id === 'density') document.getElementById('densityVal').textContent = `${e.target.value}%`;
+          if (id === 'density') document.getElementById('densityVal').textContent = e.target.value + '%';
           generateCity();
         });
       });
 
       document.getElementById('generateBtn').addEventListener('click', generateCity);
-      window.addEventListener('resize', () => {
+      window.addEventListener('resize', function() {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -304,7 +323,7 @@
         renderer.render(scene, camera);
       }
       animate();
-    })();
+    }
   </script>
 </body>
 </html>
